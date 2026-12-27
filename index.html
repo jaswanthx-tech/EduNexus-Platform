@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student &amp; Faculty Portal — Academic Profile Hub</title>
+  <meta
+    name="description"
+    content="Student &amp; Faculty Portal — Academic Profile Hub for individual student portfolios, shared faculty research profiles, and structured learning workspaces."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='28'%3ESF%3C/text%3E%3C/svg%3E"
+  />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Top Navigation Bar -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <button type="button" class="brand" data-nav="home" aria-label="Go to Portal Home">
+        <span class="brand-mark" aria-hidden="true">SF</span>
+        <span class="brand-text">
+          <strong>Academic Portal</strong>
+          <small>Student &amp; Faculty Directory</small>
+        </span>
+      </button>
+
+      <div class="header-right">
+        <nav class="primary-nav" aria-label="Portal Navigation">
+          <button type="button" class="nav-btn is-active" data-nav="home">Home</button>
+          <button type="button" class="nav-btn" data-nav="student">Student Portal</button>
+          <button type="button" class="nav-btn" data-nav="faculty">Faculty Portal</button>
+          <button type="button" class="nav-btn" data-nav="admin">Admin Portal</button>
+        </nav>
+        <span class="access-status-pill is-locked" id="global-access-pill" title="Session status">
+          Not Signed In
+        </span>
+        <button type="button" class="btn btn-outline btn-sm" id="global-logout-btn" hidden>
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-shell">
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="view-home" class="portal-view is-active" aria-labelledby="home-title">
+      <div class="container">
+        <div class="home-hero">
+          <span class="eyebrow">Academic &amp; Personal Portfolio Hub · Version 2.0</span>
+          <h1 id="home-title">Welcome to the Student &amp; Faculty Portal</h1>
+          <p class="hero-lead">
+            A unified academic platform connecting interactive student portfolios, the Learning &amp; Assignments
+            Workspace, and shared faculty research profiles backed by role-based authentication and a common database.
+          </p>
+        </div>
+
+        <div class="portal-gateway-grid">
+          <!-- Student Portal Entry Card -->
+          <article class="gateway-card gateway-student">
+            <div class="gateway-card-top">
+              <span class="portal-pill pill-indigo">Student Portal</span>
+              <span class="portal-icon" aria-hidden="true">🎓</span>
+            </div>
+            <h2>Student Academic Profile</h2>
+            <p class="gateway-subtitle">
+              Sign in with your Registration Number and password to view your personal portfolio,
+              official academic records (read-only), shared faculty profile, and Learning &amp; Assignments Workspace.
+            </p>
+            <ul class="gateway-highlights">
+              <li>Personal Details, Roots, Family &amp; Society Reflections</li>
+              <li>Peer Network Introductions (Interactive Blocks)</li>
+              <li>Aspirations, Expectations, Nation's Hopes &amp; Achievements</li>
+              <li>Concerns, Fears, Confusions, Questions &amp; 3-Column Table</li>
+              <li>Sessions 1–2 through Session 4 Learning Workspace (10 Assignments)</li>
+            </ul>
+            <button type="button" class="btn btn-primary btn-block" data-nav="student">
+              Open Student Portal <span aria-hidden="true">→</span>
+            </button>
+          </article>
+
+          <!-- Faculty Portal Entry Card -->
+          <article class="gateway-card gateway-faculty">
+            <div class="gateway-card-top">
+              <span class="portal-pill pill-teal">Faculty Portal</span>
+              <span class="portal-icon" aria-hidden="true">👩‍🏫</span>
+            </div>
+            <h2>Faculty &amp; Student Management</h2>
+            <p class="gateway-subtitle">
+              Sign in with your Faculty Number and password to manage your academic profile,
+              publications, and search, view, and update student records in the shared database.
+            </p>
+            <ul class="gateway-highlights">
+              <li>Academic Credentials, Research Interests &amp; Publications</li>
+              <li>Search Students by Registration Number</li>
+              <li>Inspect Individual Student Profiles &amp; Assignments</li>
+              <li>Edit &amp; Save Official Student Records (Instant Sync)</li>
+              <li>Role-Based Security &amp; Audit Logging</li>
+            </ul>
+            <button type="button" class="btn btn-teal btn-block" data-nav="faculty">
+              Open Faculty Portal <span aria-hidden="true">→</span>
+            </button>
+          </article>
+        </div>
+
+        <!-- Platform Capabilities Summary -->
+        <section class="portal-section home-features-section" aria-labelledby="home-features-heading">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">Platform Architecture</span>
+              <h2 id="home-features-heading">Unified Student–Faculty Experience</h2>
+            </div>
+            <p class="section-hint">One shared database with separate permissions for students and faculty.</p>
+          </div>
+
+          <div class="platform-features-grid">
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">📚</span>
+              <h3>Interactive Student Portfolio</h3>
+              <p>
+                Retains all clickable profile sections, batchmate cards, structured reflections,
+                3-column tables, and the 4-session Learning &amp; Assignments Workspace.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">🔄</span>
+              <h3>Real-Time Database Synchronisation</h3>
+              <p>
+                Faculty updates to student records and shared faculty profiles persist in the backend
+                database and automatically reflect across both portals.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">🔐</span>
+              <h3>Role-Based Access Control</h3>
+              <p>
+                Students access only their own profile with read-only official records; faculty can
+                search, review, and update student records securely via HTTP-only sessions.
+              </p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== STUDENT PORTAL VIEW ==================== -->
+    <section id="view-student" class="portal-view" aria-labelledby="student-title" hidden>
+      <div class="container">
+        <!-- Student Auth Gate (shown when not logged in as student) -->
+        <div id="student-auth-gate" class="auth-gate-wrap">
+          <article class="gateway-card gateway-student auth-gate-card">
+            <div class="gateway-card-top">
+              <span class="portal-pill pill-indigo">Student Authentication</span>
+              <span class="portal-icon" aria-hidden="true">🎓</span>
+            </div>
+            <h2>Student Portal Login</h2>
+            <p class="gateway-subtitle">
+              Sign in with your Registration Number and password to view your private academic profile
+              and Learning &amp; Assignments Workspace. Official profile records are read-only for students.
+            </p>
+            <form class="login-form" id="student-login-form" novalidate>
+              <label class="form-field">
+                <span>Registration Number</span>
+                <input type="text" id="student-reg-no" placeholder="e.g., DEMO_STU_001" autocomplete="username" required />
+              </label>
+              <label class="form-field">
+                <span>Password</span>
+                <input type="password" id="student-login-password" placeholder="Enter your password" autocomplete="current-password" required />
+              </label>
+              <p class="access-feedback" id="student-login-feedback" hidden></p>
+              <button type="submit" class="btn btn-primary btn-block" id="student-login-submit">
+                Sign In to Student Portal →
+              </button>
+            </form>
+          </article>
+        </div>
+
+        <div id="student-portal-content" hidden>
+        <!-- Toolbar -->
+        <div class="portal-toolbar">
+          <div class="toolbar-left">
+            <button type="button" class="btn btn-ghost btn-sm" data-nav="home">← Home</button>
+            <nav class="section-pills" aria-label="Student Portal Sections">
+              <a href="#s-personal">Personal Details</a>
+              <a href="#s-batchmates">Batchmates</a>
+              <a href="#s-vision">Aspirations &amp; Hopes</a>
+              <a href="#s-achievements">Achievements</a>
+              <a href="#s-reflections">Concerns &amp; Questions</a>
+              <a href="#s-table">Assignment Table</a>
+              <a href="#s-access">Faculty Profile</a>
+            </nav>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="student-expand-all">Expand All</button>
+            <button type="button" class="btn btn-outline btn-sm" id="student-collapse-all">Collapse All</button>
+          </div>
+        </div>
+
+        <!-- Student Profile Hero -->
+        <div class="profile-hero profile-hero-student">
+          <div class="profile-identity">
+            <div class="avatar avatar-student" aria-hidden="true">VJ</div>
+            <div>
+              <span class="portal-pill pill-indigo">Student Portal · B.Tech</span>
+              <h1 id="student-title">Demo Student</h1>
+              <p class="profile-tagline" id="student-tagline"></p>
+              <div class="student-action-row">
+                <button type="button" class="btn btn-primary btn-sm" data-nav="learning">
+                  Learning &amp; Assignments <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="metric-strip" id="student-metrics"></div>
+        </div>
+
+        <!-- EduAgent UHV Digital Classroom Hub (Student) -->
+        <section id="s-classroom" class="portal-section lms-section">
+          <div id="student-lms-root" class="lms-hub"></div>
+        </section>
+
+        <!-- 1. Personal Details -->
+        <section id="s-personal" class="portal-section">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">01 · Clickable Profile Blocks</span>
+              <h2>Personal Details &amp; Background</h2>
+            </div>
+            <div class="section-actions">
+              <p class="section-hint">Click any block below to reveal full details immediately.</p>
+              <button type="button" class="btn btn-primary btn-sm edit-only" data-add-section="student.personalBlocks" hidden>
+                + Add Block
+              </button>
+            </div>
+          </div>
+          <div class="blocks-grid" id="student-personal-grid"></div>
+        </section>
+
+        <!-- 2. Batchmates -->
+        <section id="s-batchmates" class="portal-section">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">02 · Peer Network (5+ Introductions)</span>
+              <h2>Get to Know My Batchmates</h2>
+            </div>
+            <div class="section-actions">
+              <p class="section-hint">Click any batchmate card to expand their detailed introduction.</p>
+              <button type="button" class="btn btn-primary btn-sm edit-only" data-add-section="student.batchmates" hidden>
+                + Add Batchmate
+              </button>
+            </div>
+          </div>
+          <div class="blocks-grid batchmates-grid" id="student-batchmates-grid"></div>
+        </section>
+
+        <!-- 3. Aspirations, Expectations, Hopes -->
+        <section id="s-vision" class="portal-section">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">03 · Purpose &amp; Direction</span>
+              <h2>Aspirations, Expectations &amp; Nation's Hopes</h2>
+            </div>
+            <div class="section-actions">
+              <p class="section-hint">Click each block to view aspirations, family/friends expectations, and national hopes.</p>
+              <button type="button" class="btn btn-primary btn-sm edit-only" data-add-section="student.visionBlocks" hidden>
+                + Add Block
+              </button>
+            </div>
+          </div>
+          <div class="blocks-grid three-col-grid" id="student-vision-grid"></div>
+        </section>
+
+        <!-- 4. Achievements -->
+        <section id="s-achievements" class="portal-section">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">04 · Milestones &amp; Impact</span>
+              <h2>My Achievements</h2>
+            </div>
+            <div class="section-actions">
+              <p class="section-hint">Click any achievement block to explore project details and outcomes.</p>
+              <button type="button" class="btn btn-primary btn-sm edit-only" data-add-section="student.achievements" hidden>
+                + Add Achievement
+              </button>
+            </div>
+          </div>
+          <div class="blocks-grid" id="student-achievements-grid"></div>
+        </section>
+
+        <!-- 5. Concerns, Fears, Confusions, Questions -->
+        <section id="s-reflections" class="portal-section">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">05 · Self-Reflection &amp; Growth</span>
+              <h2>Concerns, Fears, Confusions &amp; Questions</h2>
+            </div>
+            <div class="section-actions">
+              <p class="section-hint">Click each block to inspect challenges, questions, and action mindset.</p>
+              <button type="button" class="btn btn-primary btn-sm edit-only" data-add-section="student.reflectionBlocks" hidden>
+                + Add Block
+              </button>
+            </div>
+          </div>
+          <div class="blocks-grid two-col-grid" id="student-reflections-grid"></div>
+        </section>
+
+        <!-- 6. Required Three-Column Assignment Table -->
+        <section id="s-table" class="portal-section">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">06 · Required Assignment Summary</span>
+              <h2>Aspirations, Achievements &amp; Concerns Table</h2>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-primary btn-sm edit-only" data-add-row="student" hidden>
+                + Add Table Row
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print / Save PDF</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="portal-table" id="student-assignment-table">
+                <caption>
+                  Structured three-column overview of Aspirations, Achievements, and Concerns
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Aspirations</th>
+                    <th scope="col">Achievements</th>
+                    <th scope="col">Concerns</th>
+                    <th scope="col" class="edit-only table-action-col" hidden>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="student-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Student Access Settings Block -->
+        <section id="s-access" class="portal-section">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">07 · Shared Faculty Reference</span>
+              <h2>Faculty Profile (Shared from Central Database)</h2>
+            </div>
+            <p class="section-hint" id="student-shared-faculty-meta">Read-only view of the faculty profile maintained in the central database.</p>
+          </div>
+          <div class="blocks-grid" id="student-shared-faculty-grid"></div>
+        </section>
+
+        <!-- 8. Official Record Status -->
+        <section id="s-record-status" class="portal-section">
+          <div class="learning-lock-banner" id="student-readonly-banner" role="note">
+            <p>
+              <strong>Read-Only Official Information:</strong> Your official Student Portal records can only be updated
+              by authorized faculty. Any changes saved by faculty appear here automatically.
+            </p>
+          </div>
+        </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FACULTY PORTAL VIEW ==================== -->
+    <section id="view-faculty" class="portal-view" aria-labelledby="faculty-title" hidden>
+      <div class="container">
+        <!-- Faculty Auth Gate (shown when not logged in as faculty) -->
+        <div id="faculty-auth-gate" class="auth-gate-wrap">
+          <article class="gateway-card gateway-faculty auth-gate-card">
+            <div class="gateway-card-top">
+              <span class="portal-pill pill-teal">Faculty Authentication</span>
+              <span class="portal-icon" aria-hidden="true">👩‍🏫</span>
+            </div>
+            <h2>Faculty Portal Login</h2>
+            <p class="gateway-subtitle">
+              Sign in with your Faculty Number and password to manage your faculty profile and search,
+              view, and update student records in the shared database.
+            </p>
+            <form class="login-form" id="faculty-login-form" novalidate>
+              <label class="form-field">
+                <span>Faculty Number</span>
+                <input type="text" id="faculty-no" placeholder="e.g., DEMO_FAC_001" autocomplete="username" required />
+              </label>
+              <label class="form-field">
+                <span>Password</span>
+                <input type="password" id="faculty-login-password" placeholder="Enter your password" autocomplete="current-password" required />
+              </label>
+              <p class="access-feedback" id="faculty-login-feedback" hidden></p>
+              <button type="submit" class="btn btn-teal btn-block" id="faculty-login-submit">
+                Sign In to Faculty Portal →
+              </button>
+            </form>
+          </article>
+        </div>
+
+        <div id="faculty-portal-content" hidden>
+        <!-- Toolbar -->
+        <div class="portal-toolbar">
+          <div class="toolbar-left">
+            <button type="button" class="btn btn-ghost btn-sm" data-nav="home">← Home</button>
+            <nav class="section-pills" aria-label="Faculty Portal Sections">
+              <a href="#f-profile">Academic Profile</a>
+              <a href="#f-interests">Research Interests</a>
+              <a href="#f-publications">Publications</a>
+              <a href="#f-vision">Teaching &amp; Impact</a>
+              <a href="#f-table">Overview Table</a>
+              <a href="#f-access">Student Records</a>
+            </nav>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="faculty-expand-all">Expand All</button>
+            <button type="button" class="btn btn-outline btn-sm" id="faculty-collapse-all">Collapse All</button>
+          </div>
+        </div>
+
+        <!-- Faculty Profile Hero -->
+        <div class="profile-hero profile-hero-faculty">
+          <div class="profile-identity">
+            <div class="avatar avatar-faculty" aria-hidden="true">RK</div>
+            <div>
+              <span class="portal-pill pill-teal">Faculty Portal · Ph.D.</span>
+              <h1 id="faculty-title">Dr. Demo Faculty</h1>
+              <p class="profile-tagline">
+                Assistant Professor · Department of Computer Science and Systems Engineering ·
+                School of Computer Science &amp; Engineering
+              </p>
+              <div class="faculty-contact-row">
+                <a class="email-chip" href="mailto:faculty@example.edu">
+                  <span aria-hidden="true">✉️</span> faculty@example.edu
+                </a>
+                <span class="location-chip">
+                  <span aria-hidden="true">📍</span> Demo Campus
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="metric-strip" id="faculty-metrics"></div>
+        </div>
+
+        <!-- EduAgent UHV Digital Classroom Hub (Faculty) -->
+        <section id="f-classroom" class="portal-section lms-section">
+          <div id="faculty-lms-root" class="lms-hub"></div>
+        </section>
+
+        <!-- 1. Faculty Personal & Educational Details -->
+        <section id="f-profile" class="portal-section">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">01 · Clickable Profile &amp; Education Blocks</span>
+              <h2>Academic Credentials &amp; Background</h2>
+            </div>
+            <div class="section-actions">
+              <p class="section-hint">Click any block below to view degree details, institutions, and contact information.</p>
+              <button type="button" class="btn btn-teal btn-sm edit-only" data-add-section="faculty.profileBlocks" hidden>
+                + Add Block
+              </button>
+            </div>
+          </div>
+          <div class="blocks-grid" id="faculty-profile-grid"></div>
+        </section>
+
+        <!-- 2. Research Interests -->
+        <section id="f-interests" class="portal-section">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">02 · Core Domains</span>
+              <h2>Research Interests</h2>
+            </div>
+            <div class="section-actions">
+              <p class="section-hint">Click each research domain block to inspect focus areas and applications.</p>
+              <button type="button" class="btn btn-teal btn-sm edit-only" data-add-section="faculty.researchInterests" hidden>
+                + Add Interest
+              </button>
+            </div>
+          </div>
+          <div class="blocks-grid two-col-grid" id="faculty-interests-grid"></div>
+        </section>
+
+        <!-- 3. Research Publications -->
+        <section id="f-publications" class="portal-section">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">03 · Scholarly Contributions</span>
+              <h2>Research Publications</h2>
+            </div>
+            <div class="section-actions">
+              <p class="section-hint">Click any publication block to read its focus summary and research domain.</p>
+              <button type="button" class="btn btn-teal btn-sm edit-only" data-add-section="faculty.publications" hidden>
+                + Add Publication
+              </button>
+            </div>
+          </div>
+          <div class="blocks-grid" id="faculty-publications-grid"></div>
+        </section>
+
+        <!-- 4. Teaching & Research Vision -->
+        <section id="f-vision" class="portal-section">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">04 · Academic Leadership &amp; Mentorship</span>
+              <h2>Teaching Philosophy, Research Impact &amp; Student Guidance</h2>
+            </div>
+            <div class="section-actions">
+              <p class="section-hint">Click each block to view detailed mentorship and academic focus points.</p>
+              <button type="button" class="btn btn-teal btn-sm edit-only" data-add-section="faculty.visionBlocks" hidden>
+                + Add Block
+              </button>
+            </div>
+          </div>
+          <div class="blocks-grid three-col-grid" id="faculty-vision-grid"></div>
+        </section>
+
+        <!-- 5. Faculty Three-Column Overview Table -->
+        <section id="f-table" class="portal-section">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">05 · Structured Summary</span>
+              <h2>Education, Publications &amp; Research Focus Table</h2>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-teal btn-sm edit-only" data-add-row="faculty" hidden>
+                + Add Table Row
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print / Save PDF</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="portal-table faculty-table">
+                <caption>
+                  Three-column academic overview — Credentials, Publications, and Research Focus
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Education &amp; Credentials</th>
+                    <th scope="col">Research Publications</th>
+                    <th scope="col">Research Interests &amp; Focus</th>
+                    <th scope="col" class="edit-only table-action-col" hidden>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="faculty-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Faculty Student Search & Edit Panel -->
+        <section id="f-access" class="portal-section">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">06 · Student Records Management</span>
+              <h2>Search &amp; Edit Student Records</h2>
+            </div>
+            <p class="section-hint">Search by Registration Number to view and update official student records in the shared database.</p>
+          </div>
+
+          <div class="faculty-student-manager">
+            <form class="student-search-bar" id="faculty-student-search-form">
+              <label class="form-field">
+                <span>Student Registration Number</span>
+                <input type="text" id="faculty-student-search-input" placeholder="Search by Registration Number (leave blank to list all)" />
+              </label>
+              <button type="submit" class="btn btn-teal btn-sm">Search Student</button>
+            </form>
+
+            <div id="faculty-student-results" class="student-results-grid"></div>
+
+            <div id="faculty-student-editor-card" class="table-card faculty-student-editor" hidden>
+              <div class="assignment-subtable-head">
+                <div>
+                  <h4 id="faculty-editing-title">Student Record</h4>
+                  <small id="faculty-editing-meta" class="section-hint"></small>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="faculty-close-student-editor">Close</button>
+              </div>
+              <form id="faculty-student-edit-form" class="faculty-edit-form">
+                <div class="faculty-edit-grid">
+                  <label class="form-field">
+                    <span>Full Name</span>
+                    <input type="text" id="fe-fullname" required />
+                  </label>
+                  <label class="form-field">
+                    <span>Department</span>
+                    <input type="text" id="fe-dept" />
+                  </label>
+                  <label class="form-field">
+                    <span>Root / Home</span>
+                    <input type="text" id="fe-root" />
+                  </label>
+                  <label class="form-field">
+                    <span>Current CGPA</span>
+                    <input type="text" id="fe-cgpa" />
+                  </label>
+                  <label class="form-field">
+                    <span>Target CGPA</span>
+                    <input type="text" id="fe-target-cgpa" />
+                  </label>
+                  <label class="form-field">
+                    <span>Hackathon Milestone</span>
+                    <input type="text" id="fe-hackathon" />
+                  </label>
+                </div>
+                <label class="form-field">
+                  <span>Tagline</span>
+                  <input type="text" id="fe-tagline" />
+                </label>
+                <label class="form-field">
+                  <span>Official Achievement Note (Optional Addition)</span>
+                  <input type="text" id="fe-new-achievement" placeholder="Add a new achievement title to append on save..." />
+                </label>
+                <div class="assignment-actions">
+                  <button type="submit" class="btn btn-teal btn-sm">Save Changes to Database</button>
+                  <span class="assignment-save-note" id="faculty-student-save-feedback"></span>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEARNING & ASSIGNMENTS WORKSPACE VIEW ==================== -->
+    <section id="view-learning" class="portal-view" aria-labelledby="learning-title" hidden>
+      <div class="container">
+        <!-- Toolbar -->
+        <div class="portal-toolbar">
+          <div class="toolbar-left">
+            <button type="button" class="btn btn-ghost btn-sm" data-nav="student">← Student Portal</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-nav="home">Home</button>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="learning-expand-all">Expand All</button>
+            <button type="button" class="btn btn-outline btn-sm" id="learning-collapse-all">Collapse All</button>
+            <button type="button" class="btn btn-outline btn-sm" id="learning-print-btn">Print / Save Assignments PDF</button>
+            <button type="button" class="btn btn-danger-outline btn-sm edit-only" id="learning-reset-btn" hidden>
+              Reset Learning Workspace Only
+            </button>
+          </div>
+        </div>
+
+        <!-- Workspace Hero & Progress Tracker -->
+        <div class="profile-hero profile-hero-student learning-hero">
+          <div class="learning-hero-top">
+            <div class="profile-identity">
+              <div class="avatar avatar-student" aria-hidden="true">LA</div>
+              <div>
+                <span class="portal-pill pill-indigo">Student Workspace · Academic Sessions</span>
+                <h1 id="learning-title">Learning &amp; Assignments Workspace</h1>
+                <p class="profile-tagline" id="learning-subtitle"></p>
+              </div>
+            </div>
+
+            <div class="learning-progress-card" aria-live="polite">
+              <div class="progress-header-row">
+                <span class="metric-label">Assignment Progress</span>
+                <strong class="progress-count" id="learning-progress-text">0 / 10 Completed (0%)</strong>
+              </div>
+              <div class="progress-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="learning-progress-track">
+                <div class="progress-bar-fill" id="learning-progress-fill" style="width: 0%"></div>
+              </div>
+              <p class="progress-storage-note">
+                Saved locally in this browser (<code>sf_portal_learning_v1</code>). Separate from Student/Faculty profile storage; no automatic cloud or cross-device sync.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Access Control Notice -->
+        <div class="learning-lock-banner" id="learning-access-banner" role="note"></div>
+
+        <!-- Session Switcher & Assignment Filter -->
+        <div class="learning-controls-bar">
+          <div class="session-tabs" role="tablist" aria-label="Learning Sessions" id="learning-session-tabs"></div>
+          <div class="learning-filter-row" role="group" aria-label="Filter Assignments by Status" id="learning-filter-row">
+            <button type="button" class="filter-pill is-active" data-learning-filter="all">All (10)</button>
+            <button type="button" class="filter-pill" data-learning-filter="pending">Pending</button>
+            <button type="button" class="filter-pill" data-learning-filter="completed">Completed</button>
+          </div>
+        </div>
+
+        <!-- Active Session Reference Concepts -->
+        <section class="portal-section" aria-labelledby="learning-concepts-heading">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker" id="learning-session-kicker">Session Overview</span>
+              <h2 id="learning-concepts-heading">Classroom Concepts &amp; Exploration Prompts</h2>
+            </div>
+            <p class="section-hint" id="learning-session-desc"></p>
+          </div>
+          <div class="blocks-grid" id="learning-concepts-grid"></div>
+        </section>
+
+        <!-- Session Assignments Workspace -->
+        <section class="portal-section" aria-labelledby="learning-assignments-heading">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">Structured Responses &amp; Tracking</span>
+              <h2 id="learning-assignments-heading">Session Assignments</h2>
+            </div>
+            <p class="section-hint" id="learning-assignments-hint"></p>
+          </div>
+          <div class="assignments-stack" id="learning-assignments-list"></div>
+        </section>
+
+        <!-- Print-Only Consolidated Summary across All Sessions -->
+        <section class="portal-section print-all-summary" id="learning-print-summary" hidden></section>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN PORTAL VIEW ==================== -->
+    <section id="view-admin" class="portal-view" aria-labelledby="admin-title" hidden>
+      <div class="container">
+        <div id="admin-auth-gate" class="auth-gate-wrap">
+          <article class="gateway-card auth-gate-card">
+            <div class="gateway-card-top">
+              <span class="portal-pill pill-indigo">Administrator Authentication</span>
+              <span class="portal-icon" aria-hidden="true">🛡️</span>
+            </div>
+            <h2 id="admin-title">Admin Portal Login</h2>
+            <p class="gateway-subtitle">
+              Sign in with your Administrator ID and password to manage student &amp; faculty accounts,
+              courses, class allocations, system settings, audit logs, and institutional reports.
+            </p>
+            <form class="login-form" id="admin-login-form" novalidate>
+              <label class="form-field">
+                <span>Administrator ID</span>
+                <input type="text" id="admin-id" placeholder="e.g., DEMO_ADMIN_001" autocomplete="username" required />
+              </label>
+              <label class="form-field">
+                <span>Password</span>
+                <input type="password" id="admin-login-password" placeholder="Enter your password" autocomplete="current-password" required />
+              </label>
+              <p class="access-feedback" id="admin-login-feedback" hidden></p>
+              <button type="submit" class="btn btn-primary btn-block" id="admin-login-submit">
+                Sign In to Admin Portal →
+              </button>
+            </form>
+          </article>
+        </div>
+
+        <div id="admin-portal-content" hidden>
+          <div class="portal-toolbar">
+            <div class="toolbar-left">
+              <button type="button" class="btn btn-ghost btn-sm" data-nav="home">← Home</button>
+              <span class="portal-pill pill-indigo">Institutional Administration</span>
+            </div>
+          </div>
+          <section class="portal-section lms-section">
+            <div id="admin-lms-root" class="lms-hub"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Dialog for Adding / Editing Any Block (Only Available When Unlocked) -->
+  <dialog id="block-editor-dialog" class="portal-dialog" aria-labelledby="block-dialog-title">
+    <form method="dialog" class="dialog-card" id="block-editor-form">
+      <div class="dialog-header">
+        <div>
+          <span class="section-kicker" id="block-dialog-kicker">Edit Content</span>
+          <h2 id="block-dialog-title">Edit Block</h2>
+        </div>
+        <button type="button" class="dialog-close" id="block-dialog-close" aria-label="Close dialog">✕</button>
+      </div>
+
+      <div class="dialog-body" id="block-dialog-fields"></div>
+
+      <div class="dialog-footer">
+        <span class="dialog-note">Changes save to your browser immediately.</span>
+        <div class="dialog-footer-right">
+          <button type="button" class="btn btn-outline btn-sm" id="block-dialog-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Block</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand-col">
+        <strong>Student &amp; Faculty Portal — Academic Profile Hub</strong>
+        <p>
+          Role-based academic information platform preserving structured student portfolios,
+          shared faculty profiles, and tracked learning reflections.
+        </p>
+      </div>
+      <div class="footer-meta-col">
+        <div class="footer-links" aria-label="Footer Navigation">
+          <button type="button" class="link-btn" data-nav="home">Home</button>
+          <button type="button" class="link-btn" data-nav="student">Student Portal</button>
+          <button type="button" class="link-btn" data-nav="faculty">Faculty Portal</button>
+          <button type="button" class="link-btn" data-nav="admin">Admin Portal</button>
+        </div>
+        <small class="footer-status">Version 2.0 · Role-Based Academic Portal (FastAPI + SQLAlchemy)</small>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="api-client.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="v2-auth-sync.js"></script>
+  <script defer src="lms.js"></script>
+</body>
+</html>
