@@ -1030,7 +1030,8 @@
   function renderPortalTable(portalKey, rows, tbodyId, cols) {
     const tbody = document.getElementById(tbodyId);
     tbody.replaceChildren();
-    rows.forEach((row, idx) => {
+    const rowList = Array.isArray(rows) ? rows : [];
+    rowList.forEach((row, idx) => {
       const tr = el("tr");
       cols.forEach((key) => {
         tr.appendChild(el("td", "", row[key] || ""));

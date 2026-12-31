@@ -6,8 +6,8 @@ window.PORTAL_DATA = window.PORTAL_DATA || {};
 
 window.PORTAL_DATA.STUDENT_DATA = {
   "fullName": "Demo Student",
-  "roleBadge": "B.Tech Student \u00b7 CSE-CORE",
-  "tagline": "Aspiring Software Engineer \u00b7 Academic Prototype Demo Account",
+  "roleBadge": "B.Tech Student · CSE-CORE",
+  "tagline": "Aspiring Software Engineer · Academic Prototype Demo Account",
   "metrics": [
     {
       "label": "Department",
@@ -33,10 +33,10 @@ window.PORTAL_DATA.STUDENT_DATA = {
   "personalBlocks": [
     {
       "id": "root-origin",
-      "icon": "\ud83d\udccd",
+      "icon": "📍",
       "category": "Personal Identity",
       "title": "Place I Belong To (Root)",
-      "summary": "Demo Region \u2014 grounded in curiosity, discipline, and community values.",
+      "summary": "Demo Region — grounded in curiosity, discipline, and community values.",
       "details": [
         {
           "label": "Native Region",
@@ -50,10 +50,10 @@ window.PORTAL_DATA.STUDENT_DATA = {
     },
     {
       "id": "department",
-      "icon": "\ud83d\udcbb",
+      "icon": "💻",
       "category": "Academic Track",
       "title": "Department Joined",
-      "summary": "CSE-CORE \u2014 Data Structures, Algorithms, and Full-Stack Development.",
+      "summary": "CSE-CORE — Data Structures, Algorithms, and Full-Stack Development.",
       "details": [
         {
           "label": "Department",
@@ -67,7 +67,7 @@ window.PORTAL_DATA.STUDENT_DATA = {
     },
     {
       "id": "hobby-interest",
-      "icon": "\ud83c\udfcb\ufe0f",
+      "icon": "🏋️",
       "category": "Lifestyle & Wellness",
       "title": "Hobby & Personal Interest",
       "summary": "Problem-solving, fitness, and collaborative coding projects.",
@@ -129,7 +129,7 @@ window.PORTAL_DATA.STUDENT_DATA = {
   "visionBlocks": [
     {
       "id": "aspirations",
-      "icon": "\ud83c\udfaf",
+      "icon": "🎯",
       "category": "Aspirations",
       "title": "Personal & Career Aspirations",
       "summary": "Build reliable software systems while maintaining harmony in personal and academic life.",
@@ -141,7 +141,7 @@ window.PORTAL_DATA.STUDENT_DATA = {
     },
     {
       "id": "expectations",
-      "icon": "\ud83e\udd1d",
+      "icon": "🤝",
       "category": "Expectations",
       "title": "Family & Friends' Expectations",
       "summary": "Responsibility, integrity, and steady progress.",
@@ -152,7 +152,7 @@ window.PORTAL_DATA.STUDENT_DATA = {
     },
     {
       "id": "nation-hopes",
-      "icon": "\ud83c\uddee\ud83c\uddf3",
+      "icon": "🇮🇳",
       "category": "Nation's Hopes",
       "title": "Hopes the Nation Has From Me",
       "summary": "Ethical innovation and responsible citizenship.",
@@ -165,7 +165,7 @@ window.PORTAL_DATA.STUDENT_DATA = {
   "achievements": [
     {
       "id": "ach-1",
-      "icon": "\ud83c\udfc6",
+      "icon": "🏆",
       "tag": "Hackathon",
       "title": "Campus Hackathon Finalist",
       "impact": "Built a working prototype with a 4-member student team.",
@@ -173,7 +173,7 @@ window.PORTAL_DATA.STUDENT_DATA = {
     },
     {
       "id": "ach-2",
-      "icon": "\ud83d\udcbb",
+      "icon": "💻",
       "tag": "Engineering",
       "title": "Full-Stack Academic Project",
       "impact": "Designed REST APIs and responsive frontend views.",
@@ -183,7 +183,7 @@ window.PORTAL_DATA.STUDENT_DATA = {
   "reflectionBlocks": [
     {
       "id": "concerns",
-      "icon": "\ud83d\udccc",
+      "icon": "📌",
       "category": "Concerns",
       "title": "Academic & Career Concerns",
       "summary": "Balancing coursework, placement preparation, and wellbeing.",
@@ -194,7 +194,7 @@ window.PORTAL_DATA.STUDENT_DATA = {
     },
     {
       "id": "questions",
-      "icon": "\u2753",
+      "icon": "❓",
       "category": "Questions",
       "title": "Questions & Self-Exploration",
       "summary": "Aligning career goals with lasting happiness and right understanding.",
@@ -203,25 +203,18 @@ window.PORTAL_DATA.STUDENT_DATA = {
       ]
     }
   ],
-  "assignmentTable": {
-    "columns": [
-      "Aspirations",
-      "Achievements",
-      "Concerns"
-    ],
-    "rows": [
-      [
-        "Become a professional Software Developer.",
-        "Built full-stack academic projects.",
-        "Improving programming & DAA fluency."
-      ],
-      [
-        "Target CGPA: 9.5.",
-        "Campus Hackathon Finalist.",
-        "Balancing academics, projects, and health."
-      ]
-    ]
-  }
+  "assignmentTable": [
+    {
+      "aspiration": "Become a professional Software Developer.",
+      "achievement": "Built full-stack academic projects.",
+      "concern": "Improving programming & DAA fluency."
+    },
+    {
+      "aspiration": "Target CGPA: 9.5.",
+      "achievement": "Campus Hackathon Finalist.",
+      "concern": "Balancing academics, projects, and health."
+    }
+  ]
 };
 
 window.PORTAL_DATA.FACULTY_DATA = {
@@ -254,7 +247,7 @@ window.PORTAL_DATA.FACULTY_DATA = {
   "profileBlocks": [
     {
       "id": "fac-phd",
-      "icon": "\ud83c\udf93",
+      "icon": "🎓",
       "category": "Doctoral Research",
       "title": "Ph.D. in Computer Science",
       "summary": "Distributed systems, cloud computing, and intelligent educational tools.",
@@ -273,13 +266,13 @@ window.PORTAL_DATA.FACULTY_DATA = {
   "researchInterests": [
     {
       "id": "ri-1",
-      "icon": "\u2601\ufe0f",
+      "icon": "☁️",
       "title": "Cloud Computing",
       "summary": "Scalable architectures and resource scheduling."
     },
     {
       "id": "ri-2",
-      "icon": "\ud83e\udd16",
+      "icon": "🤖",
       "title": "Machine Learning",
       "summary": "Applied predictive modeling and educational analytics."
     }
@@ -287,16 +280,17 @@ window.PORTAL_DATA.FACULTY_DATA = {
   "publications": [
     {
       "id": "pub-1",
-      "year": "Sample",
+      "icon": "📄",
+      "yearTag": "Sample",
       "title": "Scalable Resource Scheduling in Cloud Clusters",
-      "venue": "Demo Journal",
-      "summary": "Sample publication entry for the public prototype."
+      "domain": "Cloud Computing",
+      "overview": "Sample publication entry for the public prototype."
     }
   ],
   "visionBlocks": [
     {
       "id": "fac-vision-1",
-      "icon": "\ud83d\udcd8",
+      "icon": "📘",
       "category": "Teaching",
       "title": "Student-Centered Mentorship",
       "summary": "Combining technical rigor with Universal Human Values.",
@@ -306,20 +300,13 @@ window.PORTAL_DATA.FACULTY_DATA = {
       ]
     }
   ],
-  "overviewTable": {
-    "columns": [
-      "Credentials",
-      "Publications",
-      "Research Focus"
-    ],
-    "rows": [
-      [
-        "Ph.D. in Computer Science",
-        "Scalable Resource Scheduling",
-        "Cloud Computing & ML"
-      ]
-    ]
-  }
+  "overviewTable": [
+    {
+      "credentials": "Ph.D. in Computer Science",
+      "publications": "Scalable Resource Scheduling in Cloud Clusters",
+      "focus": "Cloud Computing & Machine Learning"
+    }
+  ]
 };
 
 window.PORTAL_DATA.LEARNING_DATA = {
@@ -328,13 +315,13 @@ window.PORTAL_DATA.LEARNING_DATA = {
   "sessions": [
     {
       "id": "session-1-2",
-      "shortLabel": "Sessions 1\u20132",
+      "shortLabel": "Sessions 1–2",
       "title": "Welcome and Introductions",
       "subtitle": "Getting to know faculty mentors, batchmates, personal aspirations, expectations, achievements, and concerns.",
       "concepts": [
         {
           "id": "l-s1-mentor",
-          "icon": "\ud83d\udc69\u200d\ud83c\udfeb",
+          "icon": "👩‍🏫",
           "category": "Facilitator / Mentor Introduction",
           "title": "Mentor Introduction Prompts (Classroom Reference)",
           "summary": "Key dimensions shared by faculty co-explorers and mentors during orientation.",
@@ -355,7 +342,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
         },
         {
           "id": "l-s1-student-pair",
-          "icon": "\ud83e\udd1d",
+          "icon": "🤝",
           "category": "Classroom Pair Activity",
           "title": "Introduction of Students (Pair Exercise)",
           "summary": "Speak to the person sitting on your left and introduce them specifically without relying on vague adjectives.",
@@ -380,7 +367,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
         },
         {
           "id": "l-s1-bridge",
-          "icon": "\ud83e\udded",
+          "icon": "🧭",
           "category": "Session Transition",
           "title": "From Introductions to Deeper Exploration",
           "summary": "Building the foundation for Session 2 by documenting batchmates, aspirations, achievements, and concerns.",
@@ -407,7 +394,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
       "concepts": [
         {
           "id": "l-s2-effort",
-          "icon": "\u2699\ufe0f",
+          "icon": "⚙️",
           "category": "Pause & Think",
           "title": "Examining Our Present Effort",
           "summary": "Tracing my current efforts (CSE-CORE study, DAA, CampusPilot, gym) to see what they truly aim at.",
@@ -418,32 +405,32 @@ window.PORTAL_DATA.LEARNING_DATA = {
             },
             {
               "label": "My Personal Audit",
-              "value": "Currently I put effort into CSE-CORE coursework (8.3 -> 9.8 CGPA), DAA & coding projects, English speaking practice, and gym training\u2014aimed at becoming a Software Developer and feeling confident, healthy, and fulfilled."
+              "value": "Currently I put effort into CSE-CORE coursework (8.3 -> 9.8 CGPA), DAA & coding projects, English speaking practice, and gym training—aimed at becoming a Software Developer and feeling confident, healthy, and fulfilled."
             }
           ]
         },
         {
           "id": "l-s2-chain",
-          "icon": "\ud83e\ude9c",
+          "icon": "🪜",
           "category": "Core Framework",
           "title": "Effort Progression: Steps vs. Basic Aspiration",
           "summary": "Distinguishing Present Effort (1), Becoming Something (2), Getting/Doing Something (3), and Basic Aspiration (4).",
           "details": [
             {
-              "label": "Step 1 \u2014 Present Effort",
+              "label": "Step 1 — Present Effort",
               "value": "Studying CSE-CORE subjects, practicing DAA, building CampusPilot & Java projects, improving English fluency, and working out."
             },
             {
-              "label": "Step 2 \u2014 Expect to Become",
+              "label": "Step 2 — Expect to Become",
               "value": "A skilled, ethical Software Developer and confident team leader."
             },
             {
-              "label": "Step 3 \u2014 Expect to Get / Do",
+              "label": "Step 3 — Expect to Get / Do",
               "value": "Earn a respectable living, support my parents and siblings, build useful software, and live with self-respect."
             },
             {
-              "label": "Step 4 \u2014 Basic Aspiration",
-              "value": "Expect to BE always happy and prosperous (continuous happiness and prosperity)\u2014this is the real end goal, while Steps 1\u20133 are the means."
+              "label": "Step 4 — Basic Aspiration",
+              "value": "Expect to BE always happy and prosperous (continuous happiness and prosperity)—this is the real end goal, while Steps 1–3 are the means."
             },
             {
               "label": "Clarity Check",
@@ -453,7 +440,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
         },
         {
           "id": "l-s2-clarity",
-          "icon": "\ud83c\udfaf",
+          "icon": "🎯",
           "category": "Clarity of Goal",
           "title": "Life With vs. Without Clarity of Basic Aspiration",
           "summary": "Why vague goals create shifting effort and mixed results, while fixed basic aspiration brings definite direction.",
@@ -470,7 +457,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
         },
         {
           "id": "l-s2-paths",
-          "icon": "\ud83d\udd00",
+          "icon": "🔀",
           "category": "Pause & Think",
           "title": "Many Paths or Only One?",
           "summary": "When a favourite path closes, finding an alternate path protects happiness and keeps growth moving.",
@@ -498,10 +485,10 @@ window.PORTAL_DATA.LEARNING_DATA = {
       "concepts": [
         {
           "id": "l-s3-exploration",
-          "icon": "\ud83d\udd0d",
+          "icon": "🔍",
           "category": "Process of Exploration",
           "title": "Self-Exploration via Natural Acceptance",
-          "summary": "Treat every statement as a proposal\u2014do not assume it true or false; verify it on your own right.",
+          "summary": "Treat every statement as a proposal—do not assume it true or false; verify it on your own right.",
           "details": [
             {
               "label": "Verification Basis",
@@ -515,7 +502,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
         },
         {
           "id": "l-s3-gap",
-          "icon": "\u2696\ufe0f",
+          "icon": "⚖️",
           "category": "Aspiration vs. Reality",
           "title": "Aspiration vs. Current State of Being",
           "summary": "Examining the gap between wanting continuous happiness & prosperity and current day-to-day effort.",
@@ -532,7 +519,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
         },
         {
           "id": "l-s3-priority",
-          "icon": "\ud83d\udd3a",
+          "icon": "🔺",
           "category": "Three Requirements",
           "title": "Right Understanding, Relationship & Physical Facility",
           "summary": "Physical facility is necessary for humans but not adequate; priority order is 1 -> 2 -> 3.",
@@ -553,7 +540,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
         },
         {
           "id": "l-s3-consciousness",
-          "icon": "\ud83e\udde0",
+          "icon": "🧠",
           "category": "Consciousness",
           "title": "Human Consciousness vs. Animal Consciousness",
           "summary": "Living for all three priorities vs. living solely for physical facility.",
@@ -570,7 +557,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
         },
         {
           "id": "l-s3-harmony",
-          "icon": "\ud83c\udf0d",
+          "icon": "🌍",
           "category": "Definitions & Scope",
           "title": "Happiness, Prosperity & Four Levels of Harmony",
           "summary": "Holistic development through understanding and living in harmony across four levels.",
@@ -581,7 +568,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
             },
             {
               "label": "Prosperity",
-              "value": "The feeling of having more than required Physical Facility\u2014thinking of right utilisation and nurturing the other, not accumulation or exploitation."
+              "value": "The feeling of having more than required Physical Facility—thinking of right utilisation and nurturing the other, not accumulation or exploitation."
             },
             {
               "label": "Four Levels of Harmony",
@@ -591,7 +578,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
         },
         {
           "id": "l-s3-ac-check",
-          "icon": "\u2744\ufe0f",
+          "icon": "❄️",
           "category": "Thought Experiment",
           "title": "Physical Facility Check (Air Conditioner Scenarios)",
           "summary": "Examining whether an Air Conditioner can resolve unhappiness, relationship opposition, or mental contradiction.",
@@ -624,7 +611,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
       "concepts": [
         {
           "id": "l-s4-inventory",
-          "icon": "\ud83d\udccb",
+          "icon": "📋",
           "category": "Individual Level",
           "title": "Individual Aspirations & Concerns Inventory",
           "summary": "Mapping personal aspirations against day-to-day student pressures and concerns.",
@@ -641,7 +628,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
         },
         {
           "id": "l-s4-rootcause",
-          "icon": "\ud83d\udd0e",
+          "icon": "🔎",
           "category": "Root Cause Analysis",
           "title": "Are Concerns Interlinked? The Root Issue",
           "summary": "Moving beyond piecemeal fixes (stress, anger, or time tricks) to examine the underlying root issue.",
@@ -658,7 +645,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
         },
         {
           "id": "l-s4-self-body",
-          "icon": "\ud83e\udde9",
+          "icon": "🧩",
           "category": "Co-existence Model",
           "title": "Human Being = Co-existence of Self (I) and Body",
           "summary": "Distinguishing the needs, time nature, quantity nature, fulfilment, and activities of the Self vs. the Body.",
@@ -669,7 +656,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
             },
             {
               "label": "Need & Time",
-              "value": "Self (I): Happiness (e.g., Respect) \u2014 Continuous in time. Body: Physical Facility (e.g., Food) \u2014 Temporary in time."
+              "value": "Self (I): Happiness (e.g., Respect) — Continuous in time. Body: Physical Facility (e.g., Food) — Temporary in time."
             },
             {
               "label": "Quantity & Fulfilment",
@@ -677,7 +664,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
             },
             {
               "label": "Activity",
-              "value": "Self (I): Imagination (Desire, Thought, Expectation) \u2014 continuous. Body: Eating, Walking, etc. \u2014 temporary."
+              "value": "Self (I): Imagination (Desire, Thought, Expectation) — continuous. Body: Eating, Walking, etc. — temporary."
             },
             {
               "label": "Key Conclusion",
@@ -687,7 +674,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
         },
         {
           "id": "l-s4-living",
-          "icon": "\ud83c\udf7d\ufe0f",
+          "icon": "🍽️",
           "category": "Living Reflection",
           "title": "Food Scenarios & Universality of Respect",
           "summary": "Applying Self-and-Body clarity to eating choices, mistakes when disturbed, and unconditional respect.",
@@ -702,7 +689,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
             },
             {
               "label": "Universality Check",
-              "value": "Does everyone\u2014child, elder, rich, poor, sweeper, well-dressed person, fluent speaker\u2014need respect? Are human needs and the fulfilment program universal?"
+              "value": "Does everyone—child, elder, rich, poor, sweeper, well-dressed person, fluent speaker—need respect? Are human needs and the fulfilment program universal?"
             }
           ]
         }
@@ -891,27 +878,27 @@ window.PORTAL_DATA.LEARNING_DATA = {
       "fields": [
         {
           "key": "basicAspiration",
-          "label": "Understanding My Basic Aspiration \u2014 Question 1: What is your basic aspiration?",
+          "label": "Understanding My Basic Aspiration — Question 1: What is your basic aspiration?",
           "placeholder": "State your basic aspiration and how academic/career goals support it..."
         },
         {
           "key": "happyOrUnhappy",
-          "label": "Understanding My Basic Aspiration \u2014 Question 2: What is your basic aspiration: Happy or Unhappy?",
+          "label": "Understanding My Basic Aspiration — Question 2: What is your basic aspiration: Happy or Unhappy?",
           "placeholder": "Reflect on happiness vs. overthinking or comparison..."
         },
         {
           "key": "unhappySteps",
-          "label": "Understanding My Basic Aspiration \u2014 Question 3: Find out if you take any steps that lead to being unhappy or deprived.",
+          "label": "Understanding My Basic Aspiration — Question 3: Find out if you take any steps that lead to being unhappy or deprived.",
           "placeholder": "Identify habits or actions that lead to dissatisfaction..."
         },
         {
           "key": "alignedSteps",
-          "label": "Understanding My Basic Aspiration \u2014 Question 4: For the fulfilment of your basic aspiration, is it essential to choose steps that lead to your basic aspiration?",
+          "label": "Understanding My Basic Aspiration — Question 4: For the fulfilment of your basic aspiration, is it essential to choose steps that lead to your basic aspiration?",
           "placeholder": "Explain why your actions and choices should align with your basic aspiration..."
         },
         {
           "key": "fulfillingLife",
-          "label": "Fulfilling Life \u2014 Question 1: What does a fulfilling life mean to you, and how can you work towards it?",
+          "label": "Fulfilling Life — Question 1: What does a fulfilling life mean to you, and how can you work towards it?",
           "placeholder": "Describe what a fulfilling life means to you and how to work toward it..."
         },
         {
@@ -937,7 +924,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
         "alignedSteps": "Yes. If my basic aspiration is to be happy and prosperous, my actions and decisions should support that aspiration. Choosing actions that create unnecessary stress, dissatisfaction or conflict would take me away from what I actually want. Therefore, I should develop the right understanding, maintain healthy relationships, fulfil my responsibilities and work consistently towards my goals. My choices should be aligned with my basic aspiration.",
         "fulfillingLife": "To me, a fulfilling life is not limited to academic success, money or professional achievements. It also includes happiness, good relationships, personal growth, responsibility and a sense of purpose. I can work towards such a life by understanding my priorities, making thoughtful decisions, developing my knowledge and abilities, respecting others and maintaining a balance between my personal and professional responsibilities. I want my achievements to contribute not only to my own growth but also to the well-being of others.",
         "prosperityPerspective": "Prosperity is not merely chasing a higher salary package or accumulating gadgets; it is the feeling of having more than the physical facilities required for my body and family, and using those resources responsibly without comparison or deprivation.",
-        "closedPathIncident": "When aiming for top outcomes in competitive academic and hackathon preparations, I noticed that treating a single preferred route (such as mastering a tough DAA topic or clearing every stage on the very first attempt) as the only path creates stress whenever a hurdle shows up. Stepping back showed that if one route closes or slows down, finding an alternate path\u2014breaking problems into smaller milestones, practicing consistently with peers, and protecting my daily routine\u2014keeps both my happiness and long-term Software Developer goal moving forward.",
+        "closedPathIncident": "When aiming for top outcomes in competitive academic and hackathon preparations, I noticed that treating a single preferred route (such as mastering a tough DAA topic or clearing every stage on the very first attempt) as the only path creates stress whenever a hurdle shows up. Stepping back showed that if one route closes or slows down, finding an alternate path—breaking problems into smaller milestones, practicing consistently with peers, and protecting my daily routine—keeps both my happiness and long-term Software Developer goal moving forward.",
         "takeaways": "1. Basic aspiration (continuous happiness and prosperity) is fixed and distinct from career roles or marks.\n2. Clarity of basic aspiration prevents shifting effort and mixed dissatisfaction.\n3. When one preferred path is unavailable, switching to an alternate path keeps motivation steady."
       }
     },
@@ -1027,42 +1014,42 @@ window.PORTAL_DATA.LEARNING_DATA = {
       "fields": [
         {
           "key": "aspIndividual",
-          "label": "Aspirations \u2014 1. Individual Level (e.g., happy within, healthy)",
+          "label": "Aspirations — 1. Individual Level (e.g., happy within, healthy)",
           "placeholder": "List individual-level aspirations..."
         },
         {
           "key": "aspFamily",
-          "label": "Aspirations \u2014 2. Family Level (e.g., harmony & assurance with family)",
+          "label": "Aspirations — 2. Family Level (e.g., harmony & assurance with family)",
           "placeholder": "List family-level aspirations..."
         },
         {
           "key": "aspSociety",
-          "label": "Aspirations \u2014 3. Society Level (e.g., good job, meaningful contribution)",
+          "label": "Aspirations — 3. Society Level (e.g., good job, meaningful contribution)",
           "placeholder": "List society-level aspirations..."
         },
         {
           "key": "aspNature",
-          "label": "Aspirations \u2014 4. Nature Level (e.g., clean air, natural resources)",
+          "label": "Aspirations — 4. Nature Level (e.g., clean air, natural resources)",
           "placeholder": "List nature-level aspirations..."
         },
         {
           "key": "conIndividual",
-          "label": "Concerns \u2014 1. Individual Level (e.g., stress, peer pressure, time management)",
+          "label": "Concerns — 1. Individual Level (e.g., stress, peer pressure, time management)",
           "placeholder": "List individual-level concerns..."
         },
         {
           "key": "conFamily",
-          "label": "Concerns \u2014 2. Family Level (e.g., meeting expectations, communication)",
+          "label": "Concerns — 2. Family Level (e.g., meeting expectations, communication)",
           "placeholder": "List family-level concerns..."
         },
         {
           "key": "conSociety",
-          "label": "Concerns \u2014 3. Society Level (e.g., competition, fairness, employment)",
+          "label": "Concerns — 3. Society Level (e.g., competition, fairness, employment)",
           "placeholder": "List society-level concerns..."
         },
         {
           "key": "conNature",
-          "label": "Concerns \u2014 4. Nature Level (e.g., pollution, resource conservation)",
+          "label": "Concerns — 4. Nature Level (e.g., pollution, resource conservation)",
           "placeholder": "List nature-level concerns..."
         }
       ],
@@ -1160,7 +1147,7 @@ window.PORTAL_DATA.LEARNING_DATA = {
       ],
       "defaultAnswer": {
         "observations": "When people compliment my fitness, clothes, or speaking style, I feel a brief sense of excitement. However, that feeling fades quickly as soon as the moment passes, someone ignores me, or someone criticizes a small flaw.",
-        "dependenceAnalysis": "No\u2014happiness gained from others' attention is temporary and conditional because other people's reactions constantly change and are outside my control. Depending on external attention creates anxiety and comparison instead of stability.",
+        "dependenceAnalysis": "No—happiness gained from others' attention is temporary and conditional because other people's reactions constantly change and are outside my control. Depending on external attention creates anxiety and comparison instead of stability.",
         "conclusion": "Attention to appearance, clothes, and speaking style cannot give continuous happiness. Good dressing and clear English communication are valuable practical skills for interviews and teamwork, but continuous happiness comes only from right understanding, genuine competence, and inner harmony."
       }
     },
@@ -1180,17 +1167,17 @@ window.PORTAL_DATA.LEARNING_DATA = {
         },
         {
           "key": "initialStage",
-          "label": "Stage 1 \u2014 Initial Pieces / Beginning (How Did You Feel?)",
-          "placeholder": "Record feelings during the first 1\u20132 portions (necessary + tasty)..."
+          "label": "Stage 1 — Initial Pieces / Beginning (How Did You Feel?)",
+          "placeholder": "Record feelings during the first 1–2 portions (necessary + tasty)..."
         },
         {
           "key": "middleStage",
-          "label": "Stage 2 \u2014 Continuing Beyond Need",
+          "label": "Stage 2 — Continuing Beyond Need",
           "placeholder": "Record observations as quantity increases (tasty but no longer necessary)..."
         },
         {
           "key": "excessStage",
-          "label": "Stage 3 \u2014 Large / Excess Quantity",
+          "label": "Stage 3 — Large / Excess Quantity",
           "placeholder": "Record physical and mental reaction when forced/excessive (unnecessary & uncomfortable)..."
         },
         {
@@ -1200,10 +1187,10 @@ window.PORTAL_DATA.LEARNING_DATA = {
         }
       ],
       "defaultAnswer": {
-        "chosenItem": "Favourite sweet \u2014 Gulab Jamun (10+ pieces taken step by step)",
-        "initialStage": "Pieces 1\u20132: Pleasant taste and satisfying energy; the Body welcomes it because it is in limited quantity and feels both necessary and enjoyable.",
-        "middleStage": "Pieces 3\u20135: The taste is still sweet, yet hunger is already satisfied; eating further no longer feels necessary for the Body and excitement begins to drop.",
-        "excessStage": "Pieces 6+: Continuing further turns the same favourite sweet into heaviness, nausea, and physical discomfort\u2014forcing more produces irritation rather than happiness.",
+        "chosenItem": "Favourite sweet — Gulab Jamun (10+ pieces taken step by step)",
+        "initialStage": "Pieces 1–2: Pleasant taste and satisfying energy; the Body welcomes it because it is in limited quantity and feels both necessary and enjoyable.",
+        "middleStage": "Pieces 3–5: The taste is still sweet, yet hunger is already satisfied; eating further no longer feels necessary for the Body and excitement begins to drop.",
+        "excessStage": "Pieces 6+: Continuing further turns the same favourite sweet into heaviness, nausea, and physical discomfort—forcing more produces irritation rather than happiness.",
         "conclusion": "Physical sensation from eating food gives only temporary pleasure while the Body needs it in limited quantity, and becomes uncomfortable in excess. Therefore, continuous happiness cannot come from sensory indulgence or physical objects; it requires right understanding and right feeling in the Self."
       }
     }

@@ -126,7 +126,7 @@ export async function ensureSchemaAndSeed() {
         visionBlocks: [],
         achievements: [],
         reflectionBlocks: [],
-        assignmentTable: { columns: ["Aspirations", "Achievements", "Concerns"], rows: [] }
+        assignmentTable: []
       });
       const defaultLearning = JSON.stringify({ activeSessionId: "session-1-2", filterStatus: "all", records: {} });
       await query(
@@ -150,7 +150,7 @@ export async function ensureSchemaAndSeed() {
         researchInterests: [],
         publications: [],
         visionBlocks: [],
-        overviewTable: { columns: ["Credentials", "Publications", "Research Focus"], rows: [] }
+        overviewTable: []
       });
       await query(
         "INSERT INTO faculty_profiles (user_id, faculty_number, profile_json) VALUES ($1, $2, $3)",
