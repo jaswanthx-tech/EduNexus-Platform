@@ -1,0 +1,28 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.eduagent.pid
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Database, uploads & Python cache
+*.db
+backend/uploads/
+__pycache__/
+*.pyc
+*.log
+
+# Non-website report artifacts
+*.docx
+CASE_STUDY_REPORT.md
+
+# Node / Netlify
+node_modules/
+.netlify/

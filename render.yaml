@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: eduagent-uhv-portal
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: eduagent-uhv-db
+          property: connectionString
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: SEED_STUDENT_REG
+        value: DEMO_STU_001
+      - key: SEED_STUDENT_PASSWORD
+        sync: false
+      - key: SEED_FACULTY_NO
+        value: DEMO_FAC_001
+      - key: SEED_FACULTY_PASSWORD
+        sync: false
+      - key: SEED_ADMIN_ID
+        value: DEMO_ADMIN_001
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: eduagent-uhv-db
+    plan: free
+    databaseName: eduagent_uhv
+    user: eduagent_user

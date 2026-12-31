@@ -1,0 +1,16 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Non-website report artifacts
+*.docx
+CASE_STUDY_REPORT.md
