@@ -12,11 +12,24 @@
     if (options.body && !(options.body instanceof FormData) && !headers["Content-Type"]) {
       headers["Content-Type"] = "application/json";
     }
-    const resp = await fetch(`${API_BASE}${path}`, {
-      ...options,
-      headers,
-      credentials: "include"
-    });
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), options.timeoutMs || 15000) : null;
+    let resp;
+    try {
+      resp = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers,
+        credentials: "include",
+        signal: controller ? controller.signal : options.signal
+      });
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw new Error("Request timed out. Please check your connection and try again.");
+      }
+      throw err;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+    }
     let data = null;
     const text = await resp.text();
     try {
@@ -93,6 +106,7 @@
     updateMaterial: (id, payload) =>
       request(`/api/materials/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
     deleteMaterial: (id) => request(`/api/materials/${id}`, { method: "DELETE" }),
+    reindexMaterial: (id) => request(`/api/materials/${id}/reindex`, { method: "POST" }),
     materialDownloadUrl: (id) => `${API_BASE}/api/materials/${id}/download`,
 
     // Classroom Assignments & Grading
@@ -149,6 +163,8 @@
 
     // Reflections & Concerns
     getReflectionCategories: () => request("/api/reflections/categories"),
+    categorizeReflection: (text) =>
+      request("/api/reflections/categorize", { method: "POST", body: JSON.stringify({ text }) }),
     listMyReflections: (entryType = "") =>
       request(`/api/reflections/my${entryType ? `?entry_type=${encodeURIComponent(entryType)}` : ""}`),
     createReflection: (payload) =>
@@ -185,6 +201,8 @@
     adminListCourses: () => request("/api/admin/courses"),
     adminCreateCourse: (payload) =>
       request("/api/admin/courses", { method: "POST", body: JSON.stringify(payload) }),
+    adminUpdateCourse: (id, payload) =>
+      request(`/api/admin/courses/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
     adminListClasses: () => request("/api/admin/classes"),
     adminCreateClass: (payload) =>
       request("/api/admin/classes", { method: "POST", body: JSON.stringify(payload) }),

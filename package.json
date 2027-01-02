@@ -6,6 +6,7 @@
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",
     "busboy": "^1.6.0",
-    "jszip": "^3.10.1"
+    "jszip": "^3.10.1",
+    "pdf-parse": "^1.1.1"
   }
 }

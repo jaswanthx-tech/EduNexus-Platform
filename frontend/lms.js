@@ -15,6 +15,9 @@
   let activeConvId = null;
   let activeQuizTake = null;
   let activeAssignmentIdForSubs = null;
+  let studentRenderToken = 0;
+  let facultyRenderToken = 0;
+  let adminRenderToken = 0;
 
   function esc(str) {
     return String(str ?? "")
@@ -78,6 +81,7 @@
 
   /* ==================== STUDENT LMS ==================== */
   async function renderStudentHub() {
+    const token = ++studentRenderToken;
     const root = document.getElementById("student-lms-root");
     if (!root) return;
 
@@ -88,6 +92,7 @@
     } catch {
       unread = 0;
     }
+    if (token !== studentRenderToken) return;
 
     const tabs = [
       ["dashboard", "Dashboard"],
@@ -129,19 +134,23 @@
 
     const body = document.getElementById("stu-lms-body");
     try {
-      if (activeStudentTab === "dashboard") await renderStudentDashboard(body);
-      else if (activeStudentTab === "attendance") await renderStudentAttendance(body);
-      else if (activeStudentTab === "materials") await renderStudentMaterials(body);
-      else if (activeStudentTab === "ai") await renderStudentAI(body);
-      else if (activeStudentTab === "assignments") await renderStudentAssignments(body);
-      else if (activeStudentTab === "quizzes") await renderStudentQuizzes(body);
-      else if (activeStudentTab === "performance") await renderStudentPerformance(body);
-      else if (activeStudentTab === "reflection") await renderStudentReflections(body);
-      else if (activeStudentTab === "messages") await renderMessagesTab(body, "student");
-      else if (activeStudentTab === "calendar") await renderCalendarTab(body, false);
-      else if (activeStudentTab === "comms") await renderStudentComms(body);
-      else if (activeStudentTab === "security") renderPasswordTab(body);
+      const subBody = document.createElement("div");
+      if (activeStudentTab === "dashboard") await renderStudentDashboard(subBody);
+      else if (activeStudentTab === "attendance") await renderStudentAttendance(subBody);
+      else if (activeStudentTab === "materials") await renderStudentMaterials(subBody);
+      else if (activeStudentTab === "ai") await renderStudentAI(subBody);
+      else if (activeStudentTab === "assignments") await renderStudentAssignments(subBody);
+      else if (activeStudentTab === "quizzes") await renderStudentQuizzes(subBody);
+      else if (activeStudentTab === "performance") await renderStudentPerformance(subBody);
+      else if (activeStudentTab === "reflection") await renderStudentReflections(subBody);
+      else if (activeStudentTab === "messages") await renderMessagesTab(subBody, "student");
+      else if (activeStudentTab === "calendar") await renderCalendarTab(subBody, false);
+      else if (activeStudentTab === "comms") await renderStudentComms(subBody);
+      else if (activeStudentTab === "security") renderPasswordTab(subBody);
+      if (token !== studentRenderToken) return;
+      body.replaceChildren(...subBody.childNodes);
     } catch (err) {
+      if (token !== studentRenderToken) return;
       body.innerHTML = `<p class="access-feedback is-error">${esc(err.message)}</p>`;
     }
   }
@@ -492,13 +501,14 @@
   async function renderStudentReflections(body) {
     const [catsData, myData] = await Promise.all([API.getReflectionCategories(), API.listMyReflections()]);
     const cats = catsData.concern_categories || [];
+    const subCats = catsData.physical_facility_subcategories || [];
     const entries = myData.entries || [];
     body.innerHTML = `
       <form id="stu-ref-form" class="lms-card" style="margin-bottom:1rem;">
         <h4>Add UHV Reflection / Aspiration / Achievement / Concern</h4>
         <div class="lms-form-grid">
           <label class="form-field"><span>Type</span>
-            <select name="entry_type">
+            <select name="entry_type" id="stu-ref-type">
               <option value="reflection">UHV Reflection Journal</option>
               <option value="aspiration">Aspiration</option>
               <option value="achievement">Achievement</option>
@@ -506,8 +516,14 @@
             </select>
           </label>
           <label class="form-field"><span>Category</span>
-            <select name="category">
+            <select name="category" id="stu-ref-cat">
               ${cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("")}
+            </select>
+          </label>
+          <label class="form-field" id="stu-ref-subcat-wrap"><span>Subcategory (Physical Facility)</span>
+            <select name="subcategory" id="stu-ref-subcat">
+              <option value="">— Optional —</option>
+              ${subCats.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}
             </select>
           </label>
           <label class="form-field"><span>Title</span><input type="text" name="title" required /></label>
@@ -518,28 +534,53 @@
             </select>
           </label>
         </div>
-        <label class="form-field"><span>Reflection / Details</span><textarea name="content" rows="2" required></textarea></label>
-        <div class="lms-actions"><button type="submit" class="btn btn-primary btn-sm">Save Entry</button></div>
-        <p class="access-feedback" hidden></p>
+        <label class="form-field"><span>Reflection / Details</span><textarea name="content" id="stu-ref-content" rows="2" required></textarea></label>
+        <div class="lms-actions">
+          <button type="submit" class="btn btn-primary btn-sm">Save Entry</button>
+          <button type="button" class="btn btn-outline btn-sm" id="stu-ref-ai-cat">AI Suggest Category</button>
+        </div>
+        <p class="access-feedback" id="stu-ref-fb" hidden></p>
       </form>
       <div class="lms-list">
         ${entries.map((e) => `
           <div class="lms-item">
             <div class="lms-item-top">
-              <div><strong>${esc(e.title)}</strong> <span class="lms-status-pill">${esc(e.entry_type)}</span> <span class="lms-status-pill">${esc(e.category)}</span> <span class="lms-status-pill ${e.is_private ? "is-warn" : "is-ok"}">${e.is_private ? "Private" : "Shared"}</span></div>
+              <div><strong>${esc(e.title)}</strong> <span class="lms-status-pill">${esc(e.entry_type)}</span> <span class="lms-status-pill">${esc(e.category)}${e.subcategory ? ` · ${esc(e.subcategory)}` : ""}</span> <span class="lms-status-pill ${e.is_private ? "is-warn" : "is-ok"}">${e.is_private ? "Private" : "Shared"}</span> <span class="lms-status-pill">${esc(e.status || "Submitted")}</span></div>
               <button type="button" class="btn btn-outline btn-sm stu-del-ref" data-id="${e.id}">Delete</button>
             </div>
             <p style="margin:0.3rem 0 0;font-size:0.88rem;">${esc(e.content)}</p>
+            ${e.faculty_response ? `<p class="lms-meta" style="margin-top:0.35rem;"><strong>Official Response:</strong> ${esc(e.faculty_response)}</p>` : ""}
           </div>
         `).join("") || `<p class="lms-meta">No reflection entries recorded yet.</p>`}
       </div>
     `;
+    const aiBtn = document.getElementById("stu-ref-ai-cat");
+    if (aiBtn) {
+      aiBtn.addEventListener("click", async () => {
+        const fb = document.getElementById("stu-ref-fb");
+        const txt = document.getElementById("stu-ref-content").value.trim();
+        if (!txt) {
+          showNotice(fb, "Write your concern or reflection first so AI can suggest a category.", true);
+          return;
+        }
+        try {
+          const res = await API.categorizeReflection(txt);
+          const s = res.suggestion || {};
+          if (s.category) document.getElementById("stu-ref-cat").value = s.category;
+          if (s.subcategory) document.getElementById("stu-ref-subcat").value = s.subcategory;
+          showNotice(fb, `AI suggested: ${s.category || ""}${s.subcategory ? ` / ${s.subcategory}` : ""}. Review before saving.`, false);
+        } catch (err) {
+          showNotice(fb, err.message, true);
+        }
+      });
+    }
     document.getElementById("stu-ref-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
       await API.createReflection({
         entry_type: fd.get("entry_type"),
         category: fd.get("category"),
+        subcategory: fd.get("subcategory") || "",
         title: fd.get("title"),
         content: fd.get("content"),
         is_private: fd.get("is_private") === "true"
@@ -591,6 +632,7 @@
 
   /* ==================== FACULTY LMS ==================== */
   async function renderFacultyHub() {
+    const token = ++facultyRenderToken;
     const root = document.getElementById("faculty-lms-root");
     if (!root) return;
 
@@ -634,19 +676,23 @@
 
     const body = document.getElementById("fac-lms-body");
     try {
-      if (activeFacultyTab === "dashboard") await renderFacultyDashboard(body);
-      else if (activeFacultyTab === "attendance") await renderFacultyAttendance(body);
-      else if (activeFacultyTab === "materials") await renderFacultyMaterials(body);
-      else if (activeFacultyTab === "assignments") await renderFacultyAssignments(body);
-      else if (activeFacultyTab === "grading") await renderFacultyGrading(body);
-      else if (activeFacultyTab === "quizzes") await renderFacultyQuizzes(body);
-      else if (activeFacultyTab === "gradebook") await renderFacultyGradebook(body);
-      else if (activeFacultyTab === "reflections") await renderFacultyReflections(body);
-      else if (activeFacultyTab === "messages") await renderMessagesTab(body, "faculty");
-      else if (activeFacultyTab === "calendar") await renderCalendarTab(body, true);
-      else if (activeFacultyTab === "comms") await renderFacultyComms(body);
-      else if (activeFacultyTab === "security") renderPasswordTab(body);
+      const subBody = document.createElement("div");
+      if (activeFacultyTab === "dashboard") await renderFacultyDashboard(subBody);
+      else if (activeFacultyTab === "attendance") await renderFacultyAttendance(subBody);
+      else if (activeFacultyTab === "materials") await renderFacultyMaterials(subBody);
+      else if (activeFacultyTab === "assignments") await renderFacultyAssignments(subBody);
+      else if (activeFacultyTab === "grading") await renderFacultyGrading(subBody);
+      else if (activeFacultyTab === "quizzes") await renderFacultyQuizzes(subBody);
+      else if (activeFacultyTab === "gradebook") await renderFacultyGradebook(subBody);
+      else if (activeFacultyTab === "reflections") await renderFacultyReflections(subBody);
+      else if (activeFacultyTab === "messages") await renderMessagesTab(subBody, "faculty");
+      else if (activeFacultyTab === "calendar") await renderCalendarTab(subBody, true);
+      else if (activeFacultyTab === "comms") await renderFacultyComms(subBody);
+      else if (activeFacultyTab === "security") renderPasswordTab(subBody);
+      if (token !== facultyRenderToken) return;
+      body.replaceChildren(...subBody.childNodes);
     } catch (err) {
+      if (token !== facultyRenderToken) return;
       body.innerHTML = `<p class="access-feedback is-error">${esc(err.message)}</p>`;
     }
   }
@@ -736,7 +782,10 @@
           <div class="lms-item">
             <div class="lms-item-top">
               <div><strong>${esc(m.title)}</strong> <span class="lms-status-pill">${esc(m.module)}</span> <span class="lms-status-pill ${m.kb_indexed ? "is-ok" : "is-warn"}">${m.kb_indexed ? `KB: ${m.kb_chunk_count} chunks` : "Not Indexed"}</span></div>
-              <button type="button" class="btn btn-outline btn-sm fac-del-mat" data-id="${m.id}">Delete</button>
+              <div class="lms-actions" style="margin:0;">
+                <button type="button" class="btn btn-outline btn-sm fac-reindex-mat" data-id="${m.id}">Reindex KB</button>
+                <button type="button" class="btn btn-outline btn-sm fac-del-mat" data-id="${m.id}">Delete</button>
+              </div>
             </div>
             <p class="lms-meta">${esc(m.original_filename)} · ${esc(m.description || "")}</p>
           </div>
@@ -752,6 +801,12 @@
       } catch (err) {
         showNotice(fb, err.message, true);
       }
+    });
+    body.querySelectorAll(".fac-reindex-mat").forEach((b) => {
+      b.addEventListener("click", async () => {
+        await API.reindexMaterial(b.dataset.id);
+        renderFacultyMaterials(body);
+      });
     });
     body.querySelectorAll(".fac-del-mat").forEach((b) => {
       b.addEventListener("click", async () => {
@@ -1022,9 +1077,12 @@
             ${e.faculty_response ? `<p class="lms-meta"><strong>Faculty Response:</strong> ${esc(e.faculty_response)}</p>` : ""}
             <form class="fac-ref-resp-form" data-id="${e.id}" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.45rem;">
               <select name="status" style="padding:0.35rem;border:1px solid #cbd5e1;border-radius:8px;">
-                <option value="open" ${(e.status || "open") === "open" ? "selected" : ""}>Open</option>
-                <option value="in_review" ${e.status === "in_review" ? "selected" : ""}>In Review</option>
-                <option value="resolved" ${e.status === "resolved" ? "selected" : ""}>Resolved</option>
+                <option value="Submitted" ${(e.status || "Submitted") === "Submitted" ? "selected" : ""}>Submitted</option>
+                <option value="Under Review" ${e.status === "Under Review" ? "selected" : ""}>Under Review</option>
+                <option value="Assigned" ${e.status === "Assigned" ? "selected" : ""}>Assigned</option>
+                <option value="In Progress" ${e.status === "In Progress" ? "selected" : ""}>In Progress</option>
+                <option value="Resolved" ${e.status === "Resolved" ? "selected" : ""}>Resolved</option>
+                <option value="Closed" ${e.status === "Closed" ? "selected" : ""}>Closed</option>
               </select>
               <input type="text" name="faculty_response" value="${esc(e.faculty_response || "")}" placeholder="Write response to student..." style="flex:1;min-width:180px;padding:0.35rem;border:1px solid #cbd5e1;border-radius:8px;" />
               <button type="submit" class="btn btn-teal btn-sm">Update</button>
@@ -1166,6 +1224,7 @@
 
   /* ==================== ADMIN PORTAL ==================== */
   async function renderAdminHub() {
+    const token = ++adminRenderToken;
     const root = document.getElementById("admin-lms-root");
     if (!root) return;
 
@@ -1200,12 +1259,16 @@
 
     const body = document.getElementById("adm-lms-body");
     try {
-      if (activeAdminTab === "accounts") await renderAdminAccounts(body);
-      else if (activeAdminTab === "courses") await renderAdminCourses(body);
-      else if (activeAdminTab === "reports") await renderAdminReports(body);
-      else if (activeAdminTab === "logs") await renderAdminLogs(body);
-      else if (activeAdminTab === "security") renderPasswordTab(body);
+      const subBody = document.createElement("div");
+      if (activeAdminTab === "accounts") await renderAdminAccounts(subBody);
+      else if (activeAdminTab === "courses") await renderAdminCourses(subBody);
+      else if (activeAdminTab === "reports") await renderAdminReports(subBody);
+      else if (activeAdminTab === "logs") await renderAdminLogs(subBody);
+      else if (activeAdminTab === "security") renderPasswordTab(subBody);
+      if (token !== adminRenderToken) return;
+      body.replaceChildren(...subBody.childNodes);
     } catch (err) {
+      if (token !== adminRenderToken) return;
       body.innerHTML = `<p class="access-feedback is-error">${esc(err.message)}</p>`;
     }
   }
@@ -1287,13 +1350,27 @@
         </form>
       </div>
       <h4>Class Sections &amp; Allocations</h4>
-      <div class="lms-list">
+      <div class="lms-list" style="margin-bottom:1rem;">
         ${classes.map((c) => `
           <div class="lms-item">
             <strong>${esc(c.course_code)} — ${esc(c.name)}</strong>
-            <p class="lms-meta">Faculty: ${(c.faculty || []).map((f) => esc(f.full_name)).join(", ") || "None"} · Students: ${(c.students || []).length}</p>
+            <p class="lms-meta">Faculty: ${(c.faculty || []).map((f) => `${esc(f.full_name)} (${esc(f.identifier)})`).join(", ") || "None"} · Students (${(c.students || []).length}): ${(c.students || []).map((s) => esc(s.identifier)).join(", ") || "None"}</p>
           </div>
         `).join("")}
+      </div>
+      <div class="lms-grid">
+        <form id="adm-alloc-fac-form" class="lms-card">
+          <h4>Assign Faculty to Section</h4>
+          <label class="form-field"><span>Section</span><select name="class_id">${classes.map((c) => `<option value="${c.id}">${esc(c.course_code)} - ${esc(c.name)}</option>`).join("")}</select></label>
+          <label class="form-field"><span>Faculty ID</span><input type="text" name="identifier" placeholder="e.g., FAC001" required /></label>
+          <button type="submit" class="btn btn-primary btn-sm" style="margin-top:0.5rem;">Assign Faculty</button>
+        </form>
+        <form id="adm-enroll-stu-form" class="lms-card">
+          <h4>Enroll Student in Section</h4>
+          <label class="form-field"><span>Section</span><select name="class_id">${classes.map((c) => `<option value="${c.id}">${esc(c.course_code)} - ${esc(c.name)}</option>`).join("")}</select></label>
+          <label class="form-field"><span>Student Reg No</span><input type="text" name="identifier" placeholder="e.g., 2026CSE001" required /></label>
+          <button type="submit" class="btn btn-primary btn-sm" style="margin-top:0.5rem;">Enroll Student</button>
+        </form>
       </div>
     `;
     document.getElementById("adm-course-form").addEventListener("submit", async (e) => {
@@ -1306,6 +1383,18 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       await API.adminCreateClass({ course_id: Number(fd.get("course_id")), name: fd.get("name") });
+      renderAdminCourses(body);
+    });
+    document.getElementById("adm-alloc-fac-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      await API.adminAllocateFaculty({ class_id: Number(fd.get("class_id")), identifier: fd.get("identifier") });
+      renderAdminCourses(body);
+    });
+    document.getElementById("adm-enroll-stu-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      await API.adminEnrollStudent({ class_id: Number(fd.get("class_id")), identifier: fd.get("identifier") });
       renderAdminCourses(body);
     });
   }

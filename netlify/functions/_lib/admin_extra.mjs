@@ -19,12 +19,59 @@ export async function handleAdminExtra(req, method, path) {
     await logAudit(admin, "admin_create_course", code, body.title || "");
     return json({ ok: true, id: ins[0].id, code: ins[0].code });
   }
+  if (method === "PUT" && path.startsWith("/admin/courses/")) {
+    const admin = await requireRole(req, "admin");
+    const cid = Number(path.slice("/admin/courses/".length));
+    const body = await req.json().catch(() => ({}));
+    await query(
+      "UPDATE courses SET title = COALESCE(NULLIF($1, ''), title), description = COALESCE($2, description), department = COALESCE(NULLIF($3, ''), department), is_active = COALESCE($4, is_active) WHERE id = $5",
+      [String(body.title || ""), body.description ?? null, String(body.department || ""), typeof body.is_active === "boolean" ? body.is_active : null, cid]
+    );
+    await logAudit(admin, "admin_update_course", String(cid), `is_active=${body.is_active}`);
+    return json({ ok: true });
+  }
   if (method === "GET" && path === "/admin/classes") {
     await requireRole(req, "admin");
     const classes = await query(
       `SELECT cs.*, c.code AS course_code, c.title AS course_title FROM class_sections cs LEFT JOIN courses c ON cs.course_id = c.id`
     );
-    return json({ classes: classes.map((c) => ({ ...c, faculty: [], students: [] })) });
+    for (const sec of classes) {
+      sec.faculty = await query(
+        `SELECT u.identifier, u.full_name FROM class_faculty_allocations cfa JOIN users u ON cfa.faculty_user_id = u.id WHERE cfa.class_id = $1`,
+        [sec.id]
+      );
+      sec.students = await query(
+        `SELECT u.identifier, u.full_name FROM class_enrollments ce JOIN users u ON ce.student_user_id = u.id WHERE ce.class_id = $1`,
+        [sec.id]
+      );
+    }
+    return json({ classes });
+  }
+  if (method === "POST" && path === "/admin/allocations/faculty") {
+    const admin = await requireRole(req, "admin");
+    const body = await req.json().catch(() => ({}));
+    const ident = String(body.identifier || "").trim().toUpperCase();
+    const fac = (await query("SELECT id FROM users WHERE identifier = $1 AND role = 'faculty'", [ident]))[0];
+    if (!fac) return json({ detail: "Faculty account not found." }, 404);
+    const exists = await query("SELECT id FROM class_faculty_allocations WHERE class_id = $1 AND faculty_user_id = $2", [Number(body.class_id), fac.id]);
+    if (!exists[0]) {
+      await query("INSERT INTO class_faculty_allocations (class_id, faculty_user_id) VALUES ($1, $2)", [Number(body.class_id), fac.id]);
+      await logAudit(admin, "admin_allocate_faculty", ident, `class_id=${body.class_id}`);
+    }
+    return json({ ok: true });
+  }
+  if (method === "POST" && path === "/admin/allocations/student") {
+    const admin = await requireRole(req, "admin");
+    const body = await req.json().catch(() => ({}));
+    const ident = String(body.identifier || "").trim().toUpperCase();
+    const stu = (await query("SELECT id FROM users WHERE identifier = $1 AND role = 'student'", [ident]))[0];
+    if (!stu) return json({ detail: "Student account not found." }, 404);
+    const exists = await query("SELECT id FROM class_enrollments WHERE class_id = $1 AND student_user_id = $2", [Number(body.class_id), stu.id]);
+    if (!exists[0]) {
+      await query("INSERT INTO class_enrollments (class_id, student_user_id) VALUES ($1, $2)", [Number(body.class_id), stu.id]);
+      await logAudit(admin, "admin_enroll_student", ident, `class_id=${body.class_id}`);
+    }
+    return json({ ok: true });
   }
   if (method === "POST" && path === "/admin/classes") {
     const admin = await requireRole(req, "admin");

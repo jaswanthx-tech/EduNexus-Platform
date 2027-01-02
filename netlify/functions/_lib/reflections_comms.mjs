@@ -1,20 +1,46 @@
 import { notifyUsers, query } from "./db.mjs";
 import { getCurrentUser, requireRole } from "./auth.mjs";
 import { json } from "./multipart.mjs";
+import { callGemini, parseJsonSafely } from "./ai.mjs";
 
 const CONCERN_CATEGORIES = [
-  "Physical Facilities",
+  "Physical Facility",
   "Academic",
-  "Faculty and Teaching",
-  "Wellbeing and Safety",
-  "Fees and Administration",
-  "Personal Development",
-  "Relationships and Communication",
+  "Faculty & Teaching",
+  "Wellbeing & Safety",
+  "Fees & Administration",
+];
+
+const PHYSICAL_FACILITY_SUBCATEGORIES = [
+  "Classrooms",
+  "Library",
+  "Labs",
+  "Washrooms",
+  "Drinking Water",
+  "Canteen",
+  "Sports Ground",
 ];
 
 export async function handleReflectionsAndComms(req, method, path, url) {
   if (method === "GET" && path === "/reflections/categories") {
-    return json({ concern_categories: CONCERN_CATEGORIES });
+    return json({
+      concern_categories: CONCERN_CATEGORIES,
+      physical_facility_subcategories: PHYSICAL_FACILITY_SUBCATEGORIES,
+    });
+  }
+  if (method === "POST" && path === "/reflections/categorize") {
+    await requireRole(req, "student", "faculty", "admin");
+    const body = await req.json().catch(() => ({}));
+    const text = String(body.text || "").trim();
+    if (!text) return json({ detail: "Text is required for AI categorisation." }, 422);
+    const raw = await callGemini(
+      `Classify the student concern into JSON: {"category": one of ${JSON.stringify(CONCERN_CATEGORIES)}, "subcategory": one of ${JSON.stringify(PHYSICAL_FACILITY_SUBCATEGORIES)} or "", "summary": "1-sentence summary preserving original meaning"}.`,
+      text,
+      true
+    );
+    const parsed = parseJsonSafely(raw);
+    if (!parsed) return json({ detail: "AI returned unexpected format." }, 502);
+    return json({ ok: true, suggestion: parsed });
   }
   if (method === "GET" && path === "/reflections/my") {
     const user = await requireRole(req, "student");
@@ -24,10 +50,21 @@ export async function handleReflectionsAndComms(req, method, path, url) {
   if (method === "POST" && path === "/reflections") {
     const user = await requireRole(req, "student");
     const body = await req.json().catch(() => ({}));
+    const initHist = JSON.stringify([{ status: "Submitted", by: user.full_name, at: new Date().toISOString() }]);
     const ins = await query(
-      `INSERT INTO reflection_entries (student_user_id, entry_type, category, title, content, self_assessment, is_private)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-      [user.id, String(body.entry_type || "reflection"), String(body.category || "Personal Development"), String(body.title || "").trim(), String(body.content || "").trim(), String(body.self_assessment || ""), body.is_private !== false]
+      `INSERT INTO reflection_entries (student_user_id, entry_type, category, subcategory, title, content, self_assessment, is_private, status, status_history_json)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'Submitted', $9) RETURNING id`,
+      [
+        user.id,
+        String(body.entry_type || "reflection"),
+        String(body.category || "Academic"),
+        String(body.subcategory || ""),
+        String(body.title || "").trim(),
+        String(body.content || "").trim(),
+        String(body.self_assessment || ""),
+        body.is_private !== false,
+        initHist,
+      ]
     );
     return json({ ok: true, id: ins[0].id });
   }
@@ -113,9 +150,28 @@ export async function handleReflectionsAndComms(req, method, path, url) {
     );
     const totalEarned = assignmentMarks.reduce((acc, m) => acc + Number(m.score), 0) + attempts.reduce((acc, q) => acc + Number(q.score), 0);
     const totalPossible = assignmentMarks.reduce((acc, m) => acc + Number(m.max_marks), 0) + attempts.reduce((acc, q) => acc + Number(q.max_score), 0);
+    const enrolledCourses = await query(
+      `SELECT c.id AS course_id, c.code, c.title, cs.id AS class_id, cs.name AS class_name, cs.department
+       FROM class_enrollments ce
+       JOIN class_sections cs ON ce.class_id = cs.id
+       JOIN courses c ON cs.course_id = c.id
+       WHERE ce.student_user_id = $1`,
+      [user.id]
+    );
+    const assignedFaculty = await query(
+      `SELECT DISTINCT u.identifier, u.full_name, cs.name AS class_name
+       FROM class_enrollments ce
+       JOIN class_sections cs ON ce.class_id = cs.id
+       JOIN class_faculty_allocations cfa ON cfa.class_id = cs.id
+       JOIN users u ON cfa.faculty_user_id = u.id
+       WHERE ce.student_user_id = $1`,
+      [user.id]
+    );
     return json({
-      courses: [{ course_id: 1, code: "UHV-101", title: "Universal Human Values (UHV-I)", class_name: "CSE-CORE A", department: "CSE-CORE" }],
-      assigned_faculty: [],
+      courses: enrolledCourses.length
+        ? enrolledCourses
+        : [{ course_id: 1, code: "UHV-101", title: "Universal Human Values (UHV-I)", class_name: "CSE-CORE A", department: "CSE-CORE" }],
+      assigned_faculty: assignedFaculty,
       assignment_marks: assignmentMarks,
       quiz_marks: attempts,
       pending_evaluations: pendingEvaluations,

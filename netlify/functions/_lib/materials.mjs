@@ -90,6 +90,22 @@ export async function handleMaterials(req, method, path, url) {
     return json({ ok: true, material: serializeMaterial(updated[0]) });
   }
 
+  if (method === "POST" && path.startsWith("/materials/") && path.endsWith("/reindex")) {
+    const user = await requireRole(req, "faculty", "admin");
+    const mid = Number(path.slice("/materials/".length, -"/reindex".length));
+    const rows = await query("SELECT * FROM study_materials WHERE id = $1", [mid]);
+    const mat = rows[0];
+    if (!mat) return json({ detail: "Material not found." }, 404);
+    const buf = Buffer.from(mat.file_data_b64 || "", "base64");
+    const chunks = await indexMaterialChunks(query, mat.id, mat.course_id, mat.original_filename, buf);
+    const upd = await query(
+      "UPDATE study_materials SET kb_indexed = $1, kb_chunk_count = $2, updated_at = NOW() WHERE id = $3 RETURNING *",
+      [chunks > 0, chunks, mat.id]
+    );
+    await logAudit(user, "material_reindex", String(mat.id), `chunks=${chunks}`);
+    return json({ ok: true, material: serializeMaterial(upd[0]) });
+  }
+
   if (method === "DELETE" && path.startsWith("/materials/")) {
     const user = await requireRole(req, "faculty", "admin");
     const mid = Number(path.slice("/materials/".length));

@@ -288,7 +288,10 @@ export async function ensureEduNexus3Schema() {
     )
   `);
 
-  await query("ALTER TABLE reflection_entries ADD COLUMN IF NOT EXISTS status VARCHAR(32) DEFAULT 'open'");
+  await query("ALTER TABLE reflection_entries ADD COLUMN IF NOT EXISTS status VARCHAR(32) DEFAULT 'Submitted'");
+  await query("ALTER TABLE reflection_entries ADD COLUMN IF NOT EXISTS subcategory VARCHAR(80) DEFAULT ''");
+  await query("ALTER TABLE reflection_entries ADD COLUMN IF NOT EXISTS assigned_to VARCHAR(160) DEFAULT ''");
+  await query("ALTER TABLE reflection_entries ADD COLUMN IF NOT EXISTS status_history_json TEXT DEFAULT '[]'");
   await query("ALTER TABLE reflection_entries ADD COLUMN IF NOT EXISTS faculty_response TEXT DEFAULT ''");
 
   const indexes = [

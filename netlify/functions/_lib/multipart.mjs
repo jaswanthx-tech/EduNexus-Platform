@@ -1,5 +1,6 @@
 import Busboy from "busboy";
 import JSZip from "jszip";
+import pdfParse from "pdf-parse/lib/pdf-parse.js";
 
 const MAX_BYTES = 4 * 1024 * 1024; // 4 MB cap for Netlify 6 MB serverless payload limit
 export const ALLOWED_MATERIAL_EXTS = new Set([".pdf", ".ppt", ".pptx", ".doc", ".docx", ".txt", ".md"]);
@@ -83,6 +84,15 @@ export async function extractTextSegments(filename, buffer) {
   if (ext === ".txt" || ext === ".md") {
     const txt = buffer.toString("utf8").trim();
     return txt ? [["Text", txt]] : [];
+  }
+  if (ext === ".pdf") {
+    try {
+      const parsed = await pdfParse(buffer);
+      const txt = String(parsed?.text || "").replace(/\s+/g, " ").trim();
+      return txt ? [["PDF", txt]] : [];
+    } catch {
+      return [];
+    }
   }
   if (ext === ".docx") {
     try {

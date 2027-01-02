@@ -82,17 +82,20 @@ export async function handleEduNexus3(req, method, path, url) {
     const user = await requireRole(req, "faculty", "admin");
     const rid = Number(path.slice("/reflections/".length, -"/respond".length));
     const body = await req.json().catch(() => ({}));
-    const status = String(body.status || "in_review");
-    if (!["open", "in_review", "resolved"].includes(status)) {
+    const allowedStatuses = ["Submitted", "Under Review", "Assigned", "In Progress", "Resolved", "Closed", "open", "in_review", "resolved"];
+    const status = String(body.status || "Under Review");
+    if (!allowedStatuses.includes(status)) {
       return json({ detail: "Invalid status." }, 422);
     }
-    const existing = (await query("SELECT id, student_user_id, is_private, title FROM reflection_entries WHERE id = $1", [rid]))[0];
+    const existing = (await query("SELECT id, student_user_id, is_private, title, status_history_json FROM reflection_entries WHERE id = $1", [rid]))[0];
     if (!existing || existing.is_private) {
       return json({ detail: "Shared reflection/concern not found." }, 404);
     }
+    const hist = JSON.parse(existing.status_history_json || "[]");
+    hist.push({ status, by: user.full_name, assigned_to: String(body.assigned_to || ""), at: new Date().toISOString() });
     await query(
-      "UPDATE reflection_entries SET status = $1, faculty_response = $2, updated_at = NOW() WHERE id = $3",
-      [status, String(body.faculty_response || "").trim(), rid]
+      "UPDATE reflection_entries SET status = $1, assigned_to = $2, faculty_response = $3, status_history_json = $4, updated_at = NOW() WHERE id = $5",
+      [status, String(body.assigned_to || "").trim(), String(body.faculty_response || "").trim(), JSON.stringify(hist), rid]
     );
     await notifyUsers([existing.student_user_id], "concern", `Concern Update: ${existing.title}`, `Status: ${status}`);
     await logAudit(user, "concern_respond", String(rid), `status=${status}`);
