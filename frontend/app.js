@@ -812,6 +812,10 @@
    */
   function renderStudentPortal() {
     const student = activeState.student;
+    const stuTitle = document.getElementById("student-title");
+    if (stuTitle && student.fullName) stuTitle.textContent = student.fullName;
+    const stuAvatar = document.querySelector(".avatar-student");
+    if (stuAvatar && student.fullName) stuAvatar.textContent = getInitials(student.fullName);
     document.getElementById("student-tagline").textContent = student.tagline;
 
     const metricsEl = document.getElementById("student-metrics");
@@ -936,6 +940,10 @@
    */
   function renderFacultyPortal() {
     const faculty = activeState.faculty;
+    const facTitle = document.getElementById("faculty-title");
+    if (facTitle && faculty.fullName) facTitle.textContent = faculty.fullName;
+    const facAvatar = document.querySelector(".avatar-faculty");
+    if (facAvatar && faculty.fullName) facAvatar.textContent = getInitials(faculty.fullName);
 
     const metricsEl = document.getElementById("faculty-metrics");
     metricsEl.replaceChildren();

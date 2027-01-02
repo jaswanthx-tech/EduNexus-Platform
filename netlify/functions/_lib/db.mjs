@@ -166,7 +166,7 @@ export async function ensureSchemaAndSeed() {
     }
   }
 
-  await ensureLmsColumns();
+  await ensureEduNexus3Schema();
   _schemaInitialized = true;
 }
 
@@ -233,4 +233,81 @@ export async function notifyUsers(userIds, category, title, message = "") {
       [uid, category, title, message]
     );
   }
+}
+
+export async function ensureEduNexus3Schema() {
+  // Fast check: skip DDL if v3 schema & indexes are already applied
+  try {
+    const ver = await query("SELECT value FROM system_settings WHERE key = 'edunexus_schema_version'");
+    if (ver[0]?.value === "3.0") return;
+  } catch {
+    // system_settings may not exist yet on a brand-new DB
+  }
+
+  await ensureLmsColumns();
+
+  await query(`
+    CREATE TABLE IF NOT EXISTS attendance_records (
+      id SERIAL PRIMARY KEY,
+      course_id INTEGER NOT NULL DEFAULT 1,
+      student_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      faculty_user_id INTEGER REFERENCES users(id),
+      attendance_date DATE NOT NULL,
+      status VARCHAR(20) NOT NULL DEFAULT 'present',
+      remarks TEXT DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (course_id, student_user_id, attendance_date)
+    )
+  `);
+
+  await query(`
+    CREATE TABLE IF NOT EXISTS faculty_messages (
+      id SERIAL PRIMARY KEY,
+      student_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      faculty_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      sender_role VARCHAR(20) NOT NULL,
+      sender_name VARCHAR(160) NOT NULL DEFAULT '',
+      subject VARCHAR(200) NOT NULL,
+      message TEXT NOT NULL,
+      is_resolved BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+
+  await query(`
+    CREATE TABLE IF NOT EXISTS academic_events (
+      id SERIAL PRIMARY KEY,
+      course_id INTEGER NOT NULL DEFAULT 1,
+      created_by_id INTEGER REFERENCES users(id),
+      created_by_name VARCHAR(160) NOT NULL DEFAULT '',
+      title VARCHAR(200) NOT NULL,
+      event_type VARCHAR(40) NOT NULL DEFAULT 'academic',
+      event_date DATE NOT NULL,
+      description TEXT DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+
+  await query("ALTER TABLE reflection_entries ADD COLUMN IF NOT EXISTS status VARCHAR(32) DEFAULT 'open'");
+  await query("ALTER TABLE reflection_entries ADD COLUMN IF NOT EXISTS faculty_response TEXT DEFAULT ''");
+
+  const indexes = [
+    "CREATE INDEX IF NOT EXISTS idx_sessions_token_hash ON sessions(token_hash)",
+    "CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id)",
+    "CREATE INDEX IF NOT EXISTS idx_login_attempts_ident_time ON login_attempts(identifier, created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications(user_id, is_read, created_at DESC)",
+    "CREATE INDEX IF NOT EXISTS idx_submissions_assign_stu ON submissions(assignment_id, student_user_id)",
+    "CREATE INDEX IF NOT EXISTS idx_quiz_attempts_qz_stu ON quiz_attempts(quiz_id, student_user_id)",
+    "CREATE INDEX IF NOT EXISTS idx_attendance_stu_date ON attendance_records(student_user_id, attendance_date DESC)",
+    "CREATE INDEX IF NOT EXISTS idx_messages_stu_fac ON faculty_messages(student_user_id, created_at DESC)",
+    "CREATE INDEX IF NOT EXISTS idx_events_date ON academic_events(event_date ASC)",
+  ];
+  for (const idxSql of indexes) {
+    await query(idxSql);
+  }
+
+  await query(
+    `INSERT INTO system_settings (key, value, updated_at) VALUES ('edunexus_schema_version', '3.0', NOW())
+     ON CONFLICT (key) DO UPDATE SET value = '3.0', updated_at = NOW()`
+  );
 }

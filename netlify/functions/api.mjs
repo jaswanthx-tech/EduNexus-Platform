@@ -16,6 +16,7 @@ import { handleAi } from "./_lib/ai.mjs";
 import { handleQuizzes } from "./_lib/quizzes.mjs";
 import { handleReflectionsAndComms } from "./_lib/reflections_comms.mjs";
 import { handleAdminExtra } from "./_lib/admin_extra.mjs";
+import { handleEduNexus3 } from "./_lib/edunexus3.mjs";
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -91,7 +92,7 @@ export default async function handler(req) {
     if (method === "GET" && path === "/health") {
       return json({
         status: "ok",
-        version: "2.0.0-netlify-phase1",
+        version: "3.0.0-netlify",
         runtime: "netlify-functions-nodejs",
         db_engine: "postgresql",
       });
@@ -143,7 +144,7 @@ export default async function handler(req) {
         registration_number: sp.registration_number,
         student_data: JSON.parse(sp.profile_json),
         learning_state: JSON.parse(sp.learning_json),
-        faculty_data: fp ? JSON.parse(fp.profile_json) : null,
+        shared_faculty: fp ? { faculty_data: JSON.parse(fp.profile_json), updated_at: fp.updated_at } : null,
         updated_at: sp.updated_at,
         updated_by_name: sp.updated_by_name || "",
       });
@@ -307,8 +308,8 @@ export default async function handler(req) {
       return json({ logs });
     }
 
-    // Phase 2 LMS & Admin modules
-    const handlers = [handleMaterials, handleAssignments, handleAi, handleQuizzes, handleReflectionsAndComms, handleAdminExtra];
+    // Phase 2 & EduNexus 3.0 LMS & Admin modules
+    const handlers = [handleMaterials, handleAssignments, handleAi, handleQuizzes, handleReflectionsAndComms, handleAdminExtra, handleEduNexus3];
     for (const fn of handlers) {
       const resp = await fn(req, method, path, url);
       if (resp) return resp;

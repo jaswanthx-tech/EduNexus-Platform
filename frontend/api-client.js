@@ -196,6 +196,24 @@
     adminUpdateSetting: (key, value) =>
       request("/api/admin/settings", { method: "PUT", body: JSON.stringify({ key, value }) }),
     adminGetReports: () => request("/api/admin/reports"),
-    adminGetAuditLogs: () => request("/api/admin/audit-logs")
+    adminGetAuditLogs: () => request("/api/admin/audit-logs"),
+
+    // EduNexus 3.0: Attendance, Messages, Calendar, Search, Analytics & Concern Responses
+    markAttendance: (payload) =>
+      request("/api/attendance/mark", { method: "POST", body: JSON.stringify(payload) }),
+    getMyAttendance: () => request("/api/attendance/my"),
+    getClassAttendance: () => request("/api/attendance/class"),
+    respondToReflection: (id, payload) =>
+      request(`/api/reflections/${id}/respond`, { method: "POST", body: JSON.stringify(payload) }),
+    listMessages: () => request("/api/messages"),
+    sendMessage: (payload) =>
+      request("/api/messages", { method: "POST", body: JSON.stringify(payload) }),
+    resolveMessage: (id) => request(`/api/messages/${id}/resolve`, { method: "POST" }),
+    listEvents: () => request("/api/events"),
+    createEvent: (payload) =>
+      request("/api/events", { method: "POST", body: JSON.stringify(payload) }),
+    deleteEvent: (id) => request(`/api/events/${id}`, { method: "DELETE" }),
+    globalSearch: (q) => request(`/api/search?q=${encodeURIComponent(q)}`),
+    getAnalyticsOverview: () => request("/api/analytics/overview")
   };
 })();

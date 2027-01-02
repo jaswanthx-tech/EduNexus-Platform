@@ -40,6 +40,42 @@
     el.textContent = msg;
   }
 
+  function renderSearchBoxHtml(prefix) {
+    return `
+      <form class="lms-search-bar" id="${prefix}-global-search-form">
+        <input type="text" id="${prefix}-global-search-input" placeholder="Search materials, assignments, announcements${prefix !== "stu" ? ", students" : ""}..." />
+        <button type="submit" class="btn btn-outline btn-sm">Search</button>
+      </form>
+      <div id="${prefix}-global-search-results" class="lms-list" style="margin-bottom:0.85rem;" hidden></div>
+    `;
+  }
+
+  function bindGlobalSearch(prefix) {
+    const form = document.getElementById(`${prefix}-global-search-form`);
+    const input = document.getElementById(`${prefix}-global-search-input`);
+    const box = document.getElementById(`${prefix}-global-search-results`);
+    if (!form || !input || !box) return;
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (q.length < 2) {
+        box.hidden = true;
+        return;
+      }
+      try {
+        const res = await API.globalSearch(q);
+        const items = res.results || [];
+        box.hidden = false;
+        box.innerHTML = items.length
+          ? items.map((r) => `<div class="lms-item"><strong>${esc(r.title)}</strong> <span class="lms-status-pill">${esc(r.type)}</span><p class="lms-meta">${esc(r.subtitle)}</p></div>`).join("")
+          : `<p class="lms-meta">No results found for "${esc(q)}".</p>`;
+      } catch (err) {
+        box.hidden = false;
+        box.innerHTML = `<p class="access-feedback is-error">${esc(err.message)}</p>`;
+      }
+    });
+  }
+
   /* ==================== STUDENT LMS ==================== */
   async function renderStudentHub() {
     const root = document.getElementById("student-lms-root");
@@ -55,12 +91,15 @@
 
     const tabs = [
       ["dashboard", "Dashboard"],
+      ["attendance", "Attendance"],
       ["materials", "Study Materials"],
       ["ai", "AI UHV Assistant"],
       ["assignments", "Classroom Assignments"],
       ["quizzes", "Practice & Quizzes"],
       ["performance", "My Performance"],
       ["reflection", "UHV Reflection"],
+      ["messages", "Faculty Q&A"],
+      ["calendar", "Calendar"],
       ["comms", `Notifications${unread ? ` (${unread})` : ""}`],
       ["security", "Password"]
     ];
@@ -73,11 +112,13 @@
         </div>
         <span class="lms-meta">Signed in as <strong>${esc(currentUser?.identifier)}</strong></span>
       </div>
+      ${renderSearchBoxHtml("stu")}
       <div class="lms-tabs" id="stu-lms-tabs">
         ${tabs.map(([id, label]) => `<button type="button" class="lms-tab${activeStudentTab === id ? " is-active" : ""}" data-stu-tab="${id}">${esc(label)}</button>`).join("")}
       </div>
       <div id="stu-lms-body"><p class="lms-meta">Loading...</p></div>
     `;
+    bindGlobalSearch("stu");
 
     root.querySelectorAll("[data-stu-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -89,12 +130,15 @@
     const body = document.getElementById("stu-lms-body");
     try {
       if (activeStudentTab === "dashboard") await renderStudentDashboard(body);
+      else if (activeStudentTab === "attendance") await renderStudentAttendance(body);
       else if (activeStudentTab === "materials") await renderStudentMaterials(body);
       else if (activeStudentTab === "ai") await renderStudentAI(body);
       else if (activeStudentTab === "assignments") await renderStudentAssignments(body);
       else if (activeStudentTab === "quizzes") await renderStudentQuizzes(body);
       else if (activeStudentTab === "performance") await renderStudentPerformance(body);
       else if (activeStudentTab === "reflection") await renderStudentReflections(body);
+      else if (activeStudentTab === "messages") await renderMessagesTab(body, "student");
+      else if (activeStudentTab === "calendar") await renderCalendarTab(body, false);
       else if (activeStudentTab === "comms") await renderStudentComms(body);
       else if (activeStudentTab === "security") renderPasswordTab(body);
     } catch (err) {
@@ -103,11 +147,12 @@
   }
 
   async function renderStudentDashboard(body) {
-    const [perf, assigns, mats, anns] = await Promise.all([
+    const [perf, assigns, mats, anns, ana] = await Promise.all([
       API.getStudentPerformance(),
       API.listAssignments("all"),
       API.listMaterials(),
-      API.listAnnouncements()
+      API.listAnnouncements(),
+      API.getAnalyticsOverview().catch(() => ({ attendance_pct: 100, assignment_completion_pct: 0, quiz_avg_pct: 0 }))
     ]);
     const pending = (assigns.assignments || []).filter((a) => a.category === "pending" || a.category === "upcoming").length;
     const courseText = (perf.courses || []).map((c) => `${c.code} (${c.class_name})`).join(", ") || "UHV-101";
@@ -116,9 +161,9 @@
     body.innerHTML = `
       <div class="lms-grid">
         <div class="lms-card"><h4>Enrolled Course &amp; Section</h4><p><strong>${esc(courseText)}</strong></p><p class="lms-meta">Faculty: ${esc(facText)}</p></div>
-        <div class="lms-card"><h4>Overall Score</h4><div class="lms-kpi">${esc(perf.percentage)}%</div><p class="lms-meta">${esc(perf.total_earned)} / ${esc(perf.total_possible)} pts</p></div>
-        <div class="lms-card"><h4>Pending Assignments</h4><div class="lms-kpi">${pending}</div><p class="lms-meta">Total published: ${(assigns.assignments || []).length}</p></div>
-        <div class="lms-card"><h4>Study Materials</h4><div class="lms-kpi">${(mats.materials || []).length}</div><p class="lms-meta">Announcements: ${(anns.announcements || []).length}</p></div>
+        <div class="lms-card"><h4>Attendance</h4><div class="lms-kpi">${esc(ana.attendance_pct)}%</div><div class="lms-bar-track"><div class="lms-bar-fill" style="width:${Math.min(100, Number(ana.attendance_pct || 0))}%"></div></div></div>
+        <div class="lms-card"><h4>Overall Score</h4><div class="lms-kpi">${esc(perf.percentage)}%</div><p class="lms-meta">${esc(perf.total_earned)} / ${esc(perf.total_possible)} pts</p><div class="lms-bar-track"><div class="lms-bar-fill" style="width:${Math.min(100, Number(perf.percentage || 0))}%"></div></div></div>
+        <div class="lms-card"><h4>Assignment Completion</h4><div class="lms-kpi">${esc(ana.assignment_completion_pct)}%</div><p class="lms-meta">Pending: ${pending} · Materials: ${(mats.materials || []).length}</p><div class="lms-bar-track"><div class="lms-bar-fill" style="width:${Math.min(100, Number(ana.assignment_completion_pct || 0))}%"></div></div></div>
       </div>
       <div class="lms-grid">
         <div class="lms-card">
@@ -129,6 +174,26 @@
           <h4>Upcoming / Pending Assignments</h4>
           ${(assigns.assignments || []).slice(0, 3).map((a) => `<div class="lms-item" style="margin-bottom:0.5rem;"><strong>${esc(a.title)}</strong> <span class="lms-status-pill">${esc(a.category)}</span><p class="lms-meta">Deadline: ${fmtDate(a.effective_deadline)} · Max: ${esc(a.max_marks)}</p></div>`).join("") || `<p class="lms-meta">No assignments yet.</p>`}
         </div>
+      </div>
+    `;
+  }
+
+  async function renderStudentAttendance(body) {
+    const data = await API.getMyAttendance();
+    const s = data.summary || { total_classes: 0, attended: 0, absent: 0, percentage: 100 };
+    body.innerHTML = `
+      <div class="lms-grid">
+        <div class="lms-card"><h4>Attendance Rate</h4><div class="lms-kpi">${s.percentage}%</div><div class="lms-bar-track"><div class="lms-bar-fill" style="width:${Math.min(100, s.percentage)}%"></div></div></div>
+        <div class="lms-card"><h4>Classes Attended</h4><div class="lms-kpi">${s.attended} / ${s.total_classes}</div><p class="lms-meta">Absences: ${s.absent}</p></div>
+      </div>
+      <h4>Attendance History</h4>
+      <div class="lms-table-wrap">
+        <table class="lms-table">
+          <thead><tr><th>Date</th><th>Status</th><th>Remarks</th></tr></thead>
+          <tbody>
+            ${(data.records || []).map((r) => `<tr><td>${esc(String(r.attendance_date).slice(0, 10))}</td><td><span class="lms-status-pill ${r.status === "present" ? "is-ok" : r.status === "late" ? "is-warn" : "is-bad"}">${esc(r.status)}</span></td><td>${esc(r.remarks || "—")}</td></tr>`).join("") || `<tr><td colspan="3">No attendance records marked yet.</td></tr>`}
+          </tbody>
+        </table>
       </div>
     `;
   }
@@ -531,12 +596,15 @@
 
     const tabs = [
       ["dashboard", "Dashboard"],
+      ["attendance", "Attendance"],
       ["materials", "Study Materials & KB"],
       ["assignments", "Assignments"],
       ["grading", "Submissions & Grading"],
       ["quizzes", "Quizzes & Question Bank"],
       ["gradebook", "Gradebook & Export"],
-      ["reflections", "Reflection Analytics"],
+      ["reflections", "Reflections & Concerns"],
+      ["messages", "Student Q&A"],
+      ["calendar", "Calendar"],
       ["comms", "Announcements"],
       ["security", "Password"]
     ];
@@ -549,11 +617,13 @@
         </div>
         <span class="lms-meta">Signed in as <strong>${esc(currentUser?.identifier)}</strong></span>
       </div>
+      ${renderSearchBoxHtml("fac")}
       <div class="lms-tabs">
         ${tabs.map(([id, label]) => `<button type="button" class="lms-tab is-teal${activeFacultyTab === id ? " is-active" : ""}" data-fac-tab="${id}">${esc(label)}</button>`).join("")}
       </div>
       <div id="fac-lms-body"><p class="lms-meta">Loading...</p></div>
     `;
+    bindGlobalSearch("fac");
 
     root.querySelectorAll("[data-fac-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -565,12 +635,15 @@
     const body = document.getElementById("fac-lms-body");
     try {
       if (activeFacultyTab === "dashboard") await renderFacultyDashboard(body);
+      else if (activeFacultyTab === "attendance") await renderFacultyAttendance(body);
       else if (activeFacultyTab === "materials") await renderFacultyMaterials(body);
       else if (activeFacultyTab === "assignments") await renderFacultyAssignments(body);
       else if (activeFacultyTab === "grading") await renderFacultyGrading(body);
       else if (activeFacultyTab === "quizzes") await renderFacultyQuizzes(body);
       else if (activeFacultyTab === "gradebook") await renderFacultyGradebook(body);
       else if (activeFacultyTab === "reflections") await renderFacultyReflections(body);
+      else if (activeFacultyTab === "messages") await renderMessagesTab(body, "faculty");
+      else if (activeFacultyTab === "calendar") await renderCalendarTab(body, true);
       else if (activeFacultyTab === "comms") await renderFacultyComms(body);
       else if (activeFacultyTab === "security") renderPasswordTab(body);
     } catch (err) {
@@ -579,20 +652,65 @@
   }
 
   async function renderFacultyDashboard(body) {
-    const [mats, assigns, quizzes, gb] = await Promise.all([
+    const [mats, assigns, quizzes, gb, ana] = await Promise.all([
       API.listMaterials(),
       API.listAssignments("all"),
       API.listQuizzes(),
-      API.getFacultyGradebook()
+      API.getFacultyGradebook(),
+      API.getAnalyticsOverview().catch(() => ({ class_attendance_pct: 100, class_quiz_avg_pct: 0, open_shared_concerns: 0 }))
     ]);
     body.innerHTML = `
       <div class="lms-grid">
-        <div class="lms-card"><h4>Study Materials</h4><div class="lms-kpi is-teal">${(mats.materials || []).length}</div></div>
-        <div class="lms-card"><h4>Assignments</h4><div class="lms-kpi is-teal">${(assigns.assignments || []).length}</div></div>
-        <div class="lms-card"><h4>Quizzes</h4><div class="lms-kpi is-teal">${(quizzes.quizzes || []).length}</div></div>
-        <div class="lms-card"><h4>Students in Gradebook</h4><div class="lms-kpi is-teal">${(gb.gradebook || []).length}</div></div>
+        <div class="lms-card"><h4>Class Attendance</h4><div class="lms-kpi is-teal">${esc(ana.class_attendance_pct)}%</div><div class="lms-bar-track"><div class="lms-bar-fill is-teal" style="width:${Math.min(100, Number(ana.class_attendance_pct || 0))}%"></div></div></div>
+        <div class="lms-card"><h4>Quiz Average</h4><div class="lms-kpi is-teal">${esc(ana.class_quiz_avg_pct)}%</div><div class="lms-bar-track"><div class="lms-bar-fill is-teal" style="width:${Math.min(100, Number(ana.class_quiz_avg_pct || 0))}%"></div></div></div>
+        <div class="lms-card"><h4>Materials / Assignments</h4><div class="lms-kpi is-teal">${(mats.materials || []).length} / ${(assigns.assignments || []).length}</div><p class="lms-meta">Quizzes: ${(quizzes.quizzes || []).length}</p></div>
+        <div class="lms-card"><h4>Students / Open Concerns</h4><div class="lms-kpi is-teal">${(gb.gradebook || []).length} / ${esc(ana.open_shared_concerns)}</div></div>
       </div>
     `;
+  }
+
+  async function renderFacultyAttendance(body) {
+    const data = await API.getClassAttendance();
+    const today = new Date().toISOString().slice(0, 10);
+    body.innerHTML = `
+      <form id="fac-att-form" class="lms-card" style="margin-bottom:1rem;">
+        <h4>Mark Student Attendance</h4>
+        <div class="lms-form-grid">
+          <label class="form-field"><span>Student Reg No</span><input type="text" name="student_identifier" placeholder="e.g., 2026CSE001" required /></label>
+          <label class="form-field"><span>Date</span><input type="date" name="attendance_date" value="${today}" required /></label>
+          <label class="form-field"><span>Status</span>
+            <select name="status"><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option></select>
+          </label>
+          <label class="form-field"><span>Remarks</span><input type="text" name="remarks" placeholder="Optional note" /></label>
+        </div>
+        <button type="submit" class="btn btn-teal btn-sm">Save Attendance</button>
+        <p class="access-feedback" hidden></p>
+      </form>
+      <h4>Class Attendance Summary</h4>
+      <div class="lms-table-wrap">
+        <table class="lms-table">
+          <thead><tr><th>Reg No</th><th>Student</th><th>Attended</th><th>Total</th><th>%</th></tr></thead>
+          <tbody>
+            ${(data.summary || []).map((s) => `<tr><td>${esc(s.registration_number)}</td><td>${esc(s.full_name)}</td><td>${s.attended}</td><td>${s.total_classes}</td><td><strong>${s.percentage}%</strong></td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+    document.getElementById("fac-att-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const fb = e.target.querySelector(".access-feedback");
+      try {
+        await API.markAttendance({
+          course_id: 1,
+          attendance_date: fd.get("attendance_date"),
+          records: [{ student_identifier: fd.get("student_identifier"), status: fd.get("status"), remarks: fd.get("remarks") }]
+        });
+        renderFacultyAttendance(body);
+      } catch (err) {
+        showNotice(fb, err.message, true);
+      }
+    });
   }
 
   async function renderFacultyMaterials(body) {
@@ -894,9 +1012,129 @@
       </div>
       <h4>Shared Student Reflections &amp; Concerns</h4>
       <div class="lms-list">
-        ${(ana.shared_entries || []).map((e) => `<div class="lms-item"><strong>${esc(e.title)}</strong> <span class="lms-status-pill">${esc(e.entry_type)}</span> <span class="lms-status-pill">${esc(e.category)}</span><p class="lms-meta">${esc(e.student_name)} (${esc(e.student_identifier)})</p><p style="margin:0.25rem 0 0;">${esc(e.content)}</p></div>`).join("") || `<p class="lms-meta">No shared reflections yet.</p>`}
+        ${(ana.shared_entries || []).map((e) => `
+          <div class="lms-item">
+            <div class="lms-item-top">
+              <div><strong>${esc(e.title)}</strong> <span class="lms-status-pill">${esc(e.entry_type)}</span> <span class="lms-status-pill">${esc(e.category)}</span> <span class="lms-status-pill is-warn">${esc(e.status || "open")}</span></div>
+              <span class="lms-meta">${esc(e.student_name)} (${esc(e.student_identifier)})</span>
+            </div>
+            <p style="margin:0.25rem 0;">${esc(e.content)}</p>
+            ${e.faculty_response ? `<p class="lms-meta"><strong>Faculty Response:</strong> ${esc(e.faculty_response)}</p>` : ""}
+            <form class="fac-ref-resp-form" data-id="${e.id}" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.45rem;">
+              <select name="status" style="padding:0.35rem;border:1px solid #cbd5e1;border-radius:8px;">
+                <option value="open" ${(e.status || "open") === "open" ? "selected" : ""}>Open</option>
+                <option value="in_review" ${e.status === "in_review" ? "selected" : ""}>In Review</option>
+                <option value="resolved" ${e.status === "resolved" ? "selected" : ""}>Resolved</option>
+              </select>
+              <input type="text" name="faculty_response" value="${esc(e.faculty_response || "")}" placeholder="Write response to student..." style="flex:1;min-width:180px;padding:0.35rem;border:1px solid #cbd5e1;border-radius:8px;" />
+              <button type="submit" class="btn btn-teal btn-sm">Update</button>
+            </form>
+          </div>
+        `).join("") || `<p class="lms-meta">No shared reflections yet.</p>`}
       </div>
     `;
+    body.querySelectorAll(".fac-ref-resp-form").forEach((f) => {
+      f.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(f);
+        await API.respondToReflection(f.dataset.id, { status: fd.get("status"), faculty_response: fd.get("faculty_response") });
+        renderFacultyReflections(body);
+      });
+    });
+  }
+
+  async function renderMessagesTab(body, role) {
+    const msgs = (await API.listMessages()).messages || [];
+    body.innerHTML = `
+      <form id="shared-msg-form" class="lms-card" style="margin-bottom:1rem;">
+        <h4>${role === "student" ? "Ask Faculty a Question" : "Reply to Student"}</h4>
+        <div class="lms-form-grid">
+          ${role !== "student" ? `<label class="form-field"><span>Student Reg No</span><input type="text" name="student_identifier" placeholder="e.g., 2026CSE001" required /></label>` : ""}
+          <label class="form-field"><span>Subject</span><input type="text" name="subject" required /></label>
+        </div>
+        <label class="form-field"><span>Message</span><textarea name="message" rows="2" required></textarea></label>
+        <div class="lms-actions"><button type="submit" class="btn btn-primary btn-sm">Send Message</button></div>
+        <p class="access-feedback" hidden></p>
+      </form>
+      <div class="lms-list">
+        ${msgs.map((m) => `
+          <div class="lms-item">
+            <div class="lms-item-top">
+              <div><strong>${esc(m.subject)}</strong> <span class="lms-status-pill ${m.is_resolved ? "is-ok" : "is-warn"}">${m.is_resolved ? "Resolved" : m.sender_role}</span></div>
+              <span class="lms-meta">${esc(m.sender_name)} · ${fmtDate(m.created_at)}</span>
+            </div>
+            <p style="margin:0.25rem 0 0;font-size:0.88rem;">${esc(m.message)}</p>
+            ${role !== "student" && !m.is_resolved ? `<div class="lms-actions"><button type="button" class="btn btn-outline btn-sm msg-resolve-btn" data-id="${m.id}">Mark Resolved</button></div>` : ""}
+          </div>
+        `).join("") || `<p class="lms-meta">No messages yet.</p>`}
+      </div>
+    `;
+    document.getElementById("shared-msg-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const fb = e.target.querySelector(".access-feedback");
+      try {
+        await API.sendMessage({
+          student_identifier: fd.get("student_identifier") || undefined,
+          subject: fd.get("subject"),
+          message: fd.get("message")
+        });
+        renderMessagesTab(body, role);
+      } catch (err) {
+        showNotice(fb, err.message, true);
+      }
+    });
+    body.querySelectorAll(".msg-resolve-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        await API.resolveMessage(b.dataset.id);
+        renderMessagesTab(body, role);
+      });
+    });
+  }
+
+  async function renderCalendarTab(body, canEdit) {
+    const events = (await API.listEvents()).events || [];
+    body.innerHTML = `
+      ${canEdit ? `
+        <form id="cal-event-form" class="lms-card" style="margin-bottom:1rem;">
+          <h4>Add Academic Calendar Event</h4>
+          <div class="lms-form-grid">
+            <label class="form-field"><span>Title</span><input type="text" name="title" required /></label>
+            <label class="form-field"><span>Date</span><input type="date" name="event_date" required /></label>
+            <label class="form-field"><span>Type</span><select name="event_type"><option value="academic">Academic</option><option value="exam">Exam</option><option value="deadline">Deadline</option><option value="holiday">Holiday</option></select></label>
+          </div>
+          <label class="form-field"><span>Description</span><textarea name="description" rows="2"></textarea></label>
+          <div class="lms-actions"><button type="submit" class="btn btn-teal btn-sm">Add Event</button></div>
+        </form>
+      ` : ""}
+      <div class="lms-list">
+        ${events.map((ev) => `
+          <div class="lms-item">
+            <div class="lms-item-top">
+              <div><strong>${esc(ev.title)}</strong> <span class="lms-status-pill">${esc(ev.event_type)}</span></div>
+              <span class="lms-meta">${esc(String(ev.event_date).slice(0, 10))}</span>
+            </div>
+            <p style="margin:0.25rem 0 0;font-size:0.88rem;">${esc(ev.description || "")}</p>
+            ${canEdit ? `<div class="lms-actions"><button type="button" class="btn btn-outline btn-sm cal-del-btn" data-id="${ev.id}">Delete</button></div>` : ""}
+          </div>
+        `).join("") || `<p class="lms-meta">No upcoming academic events.</p>`}
+      </div>
+    `;
+    const form = document.getElementById("cal-event-form");
+    if (form) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        await API.createEvent({ title: fd.get("title"), event_date: fd.get("event_date"), event_type: fd.get("event_type"), description: fd.get("description") });
+        renderCalendarTab(body, canEdit);
+      });
+    }
+    body.querySelectorAll(".cal-del-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        await API.deleteEvent(b.dataset.id);
+        renderCalendarTab(body, canEdit);
+      });
+    });
   }
 
   async function renderFacultyComms(body) {
