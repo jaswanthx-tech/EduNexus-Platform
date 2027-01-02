@@ -18,6 +18,8 @@
   let studentRenderToken = 0;
   let facultyRenderToken = 0;
   let adminRenderToken = 0;
+  let cachedUnreadCount = null;
+  let cachedUnreadAt = 0;
 
   function esc(str) {
     return String(str ?? "")
@@ -85,12 +87,16 @@
     const root = document.getElementById("student-lms-root");
     if (!root) return;
 
-    let unread = 0;
-    try {
-      const n = await API.listNotifications();
-      unread = n.unread_count || 0;
-    } catch {
-      unread = 0;
+    let unread = cachedUnreadCount || 0;
+    if (cachedUnreadCount === null || Date.now() - cachedUnreadAt > 15000 || activeStudentTab === "comms") {
+      try {
+        const n = await API.listNotifications();
+        unread = n.unread_count || 0;
+        cachedUnreadCount = unread;
+        cachedUnreadAt = Date.now();
+      } catch {
+        unread = cachedUnreadCount || 0;
+      }
     }
     if (token !== studentRenderToken) return;
 

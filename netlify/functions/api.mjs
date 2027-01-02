@@ -132,19 +132,26 @@ export default async function handler(req) {
       return json({ ok: true }, 200, { "Set-Cookie": clearCookie });
     }
 
-    // Student Portal
+    // Student Portal (with short in-isolate faculty cache)
     if (method === "GET" && path === "/student/me") {
       const u = await requireRole(req, "student");
       const spRows = await query("SELECT * FROM student_profiles WHERE user_id = $1", [u.id]);
       const sp = spRows[0];
       if (!sp) return json({ detail: "Student profile not found." }, 404);
-      const fpRows = await query("SELECT * FROM faculty_profiles ORDER BY id ASC LIMIT 1");
-      const fp = fpRows[0];
+      const nowMs = Date.now();
+      if (!globalThis.__sharedFacultyCache || globalThis.__sharedFacultyCache.exp < nowMs) {
+        const fpRows = await query("SELECT * FROM faculty_profiles ORDER BY id ASC LIMIT 1");
+        const fp = fpRows[0];
+        globalThis.__sharedFacultyCache = {
+          exp: nowMs + 15000,
+          val: fp ? { faculty_data: JSON.parse(fp.profile_json), updated_at: fp.updated_at } : null,
+        };
+      }
       return json({
         registration_number: sp.registration_number,
         student_data: JSON.parse(sp.profile_json),
         learning_state: JSON.parse(sp.learning_json),
-        shared_faculty: fp ? { faculty_data: JSON.parse(fp.profile_json), updated_at: fp.updated_at } : null,
+        shared_faculty: globalThis.__sharedFacultyCache.val,
         updated_at: sp.updated_at,
         updated_by_name: sp.updated_by_name || "",
       });
@@ -178,6 +185,7 @@ export default async function handler(req) {
         "UPDATE faculty_profiles SET profile_json = $1, updated_at = NOW() WHERE user_id = $2",
         [JSON.stringify(body.faculty_data || {}), u.id]
       );
+      globalThis.__sharedFacultyCache = null;
       await logAudit(u, "faculty_update_profile", u.identifier, "Updated own faculty profile");
       return json({ ok: true });
     }
